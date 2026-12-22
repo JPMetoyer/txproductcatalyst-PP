@@ -36,7 +36,7 @@
 			{#if def.evidence}
 				{#if readonly}
 					{#if evidence}<span class="ev-tag {evidence}">{evidence === 'validated' ? 'Validated' : 'Assumption'}</span>{/if}
-				{:else}
+				{:else if !empty || evidence}
 					<div class="evidence" role="group" aria-label="Evidence status for {def.label}">
 						<button type="button" class:on={evidence === 'assumption'} class="a" aria-pressed={evidence === 'assumption'} onclick={() => setEvidence('assumption')}>Assumption</button>
 						<button type="button" class:on={evidence === 'validated'} class="v" aria-pressed={evidence === 'validated'} onclick={() => setEvidence('validated')}>Validated</button>

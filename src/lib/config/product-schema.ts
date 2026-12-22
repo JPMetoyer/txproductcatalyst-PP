@@ -18,6 +18,8 @@ export interface FieldDef {
 	/** Show the Assumption / Validated toggle for this field. */
 	evidence?: boolean;
 	wide?: boolean;
+	/** Optional depth: folded under “More detail” so each section opens with only its core fields. */
+	extra?: boolean;
 }
 
 export interface ColumnDef {
@@ -99,9 +101,9 @@ export const PRODUCT_SCHEMA: SectionDef[] = [
 				fields: [
 					{ key: 'di.experience', label: 'Experience being investigated', type: 'textarea', wide: true },
 					{ key: 'di.assumptions', label: 'Initial assumptions', type: 'textarea', prompt: 'What do you believe is true before talking to anyone?' },
-					{ key: 'di.stakeholders', label: 'Potential stakeholders', type: 'textarea' },
+					{ key: 'di.stakeholders', label: 'Potential stakeholders', type: 'textarea', extra: true },
 					{ key: 'di.segment', label: 'Target customer segment', type: 'textarea', evidence: true },
-					{ key: 'di.objectives', label: 'Research objectives', type: 'textarea' },
+					{ key: 'di.objectives', label: 'Research objectives', type: 'textarea', extra: true },
 					{ key: 'di.questions', label: 'Interview questions', type: 'textarea', wide: true, prompt: 'Open-ended, about past behavior. Avoid “Would you use…?”' }
 				]
 			},
@@ -111,7 +113,7 @@ export const PRODUCT_SCHEMA: SectionDef[] = [
 					{ key: 'di.findings', label: 'Key research findings', type: 'textarea', wide: true },
 					{ key: 'di.pains', label: 'Identified pain points', type: 'textarea', evidence: true },
 					{ key: 'di.problem', label: 'Validated problem statement', type: 'textarea', evidence: true },
-					{ key: 'di.uncertain', label: 'Remaining uncertainties', type: 'textarea', wide: true }
+					{ key: 'di.uncertain', label: 'Remaining uncertainties', type: 'textarea', wide: true, extra: true }
 				]
 			}
 		],
@@ -141,10 +143,10 @@ export const PRODUCT_SCHEMA: SectionDef[] = [
 			{
 				title: 'Market',
 				fields: [
-					{ key: 'po.market', label: 'Target market', type: 'textarea', evidence: true },
+					{ key: 'po.market', label: 'Target market', type: 'textarea', evidence: true, extra: true },
 					{ key: 'po.alternatives', label: 'Existing alternatives', type: 'textarea' },
-					{ key: 'po.workarounds', label: 'Customer workarounds', type: 'textarea', prompt: 'Spreadsheets, group chats, asking a parent…' },
-					{ key: 'po.opportunity', label: 'Market opportunity', type: 'textarea', evidence: true }
+					{ key: 'po.workarounds', label: 'Customer workarounds', type: 'textarea', prompt: 'Spreadsheets, group chats, asking a parent…', extra: true },
+					{ key: 'po.opportunity', label: 'Market opportunity', type: 'textarea', evidence: true, extra: true }
 				]
 			},
 			{
@@ -153,7 +155,7 @@ export const PRODUCT_SCHEMA: SectionDef[] = [
 					{ key: 'po.advantage', label: 'Competitive advantage', type: 'textarea' },
 					{ key: 'po.positioning', label: 'Product positioning', type: 'textarea', prompt: 'For [customer] who [need], [product] is a [category] that [benefit]. Unlike [alternative], we [difference].' },
 					{ key: 'po.switch', label: 'Reasons customers would switch', type: 'textarea', evidence: true },
-					{ key: 'po.unvalidated', label: 'Unvalidated market assumptions', type: 'textarea' }
+					{ key: 'po.unvalidated', label: 'Unvalidated market assumptions', type: 'textarea', extra: true }
 				]
 			}
 		],
@@ -183,23 +185,23 @@ export const PRODUCT_SCHEMA: SectionDef[] = [
 			{
 				title: 'Model',
 				fields: [
-					{ key: 'mo.type', label: 'Business model type', type: 'select', options: ['B2C', 'B2B', 'B2B2C', 'Marketplace', 'Internal / non-profit', 'Other'] },
+					{ key: 'mo.type', label: 'Business model type', type: 'select', options: ['B2C', 'B2B', 'B2B2C', 'Marketplace', 'Internal / non-profit', 'Other'], extra: true },
 					{ key: 'mo.streams', label: 'Revenue streams', type: 'multiselect', options: REVENUE_MODELS, wide: true },
 					{ key: 'mo.user', label: 'Primary user', type: 'text' },
 					{ key: 'mo.payer', label: 'Paying customer', type: 'text', evidence: true },
-					{ key: 'mo.value', label: 'Customer value proposition', type: 'textarea', wide: true }
+					{ key: 'mo.value', label: 'Customer value proposition', type: 'textarea', wide: true, extra: true }
 				]
 			},
 			{
 				title: 'Pricing & costs',
 				fields: [
 					{ key: 'mo.pricing', label: 'Pricing strategy', type: 'textarea', evidence: true },
-					{ key: 'mo.rationale', label: 'Pricing rationale', type: 'textarea' },
+					{ key: 'mo.rationale', label: 'Pricing rationale', type: 'textarea', extra: true },
 					{ key: 'mo.acquisition', label: 'Customer acquisition approach', type: 'textarea' },
 					{ key: 'mo.costs', label: 'Estimated operating costs', type: 'textarea' },
-					{ key: 'mo.revenueAssumptions', label: 'Revenue assumptions', type: 'textarea' },
+					{ key: 'mo.revenueAssumptions', label: 'Revenue assumptions', type: 'textarea', extra: true },
 					{ key: 'mo.risks', label: 'Business viability risks', type: 'textarea' },
-					{ key: 'mo.evidence', label: 'Supporting evidence', type: 'textarea', wide: true }
+					{ key: 'mo.evidence', label: 'Supporting evidence', type: 'textarea', wide: true, extra: true }
 				]
 			}
 		]
@@ -212,7 +214,7 @@ export const PRODUCT_SCHEMA: SectionDef[] = [
 				title: 'Solution',
 				fields: [
 					{ key: 'sc.solution', label: 'Proposed solution', type: 'textarea', wide: true },
-					{ key: 'sc.core', label: 'Core product functionality', type: 'textarea' },
+					{ key: 'sc.core', label: 'Core product functionality', type: 'textarea', extra: true },
 					{ key: 'sc.mvp', label: 'Proposed MVP', type: 'textarea' },
 					{ key: 'sc.outOfScope', label: 'Out-of-scope functionality', type: 'textarea', wide: true }
 				]
@@ -220,14 +222,14 @@ export const PRODUCT_SCHEMA: SectionDef[] = [
 			{
 				title: 'Feasibility',
 				fields: [
-					{ key: 'sc.tech', label: 'Required technology', type: 'textarea' },
+					{ key: 'sc.tech', label: 'Required technology', type: 'textarea', extra: true },
 					{ key: 'sc.data', label: 'Required data sources', type: 'textarea', evidence: true },
 					{ key: 'sc.apis', label: 'External APIs & integrations', type: 'textarea', evidence: true },
-					{ key: 'sc.access', label: 'Permissions & access requirements', type: 'textarea' },
-					{ key: 'sc.privacy', label: 'Privacy & security considerations', type: 'textarea' },
-					{ key: 'sc.regulatory', label: 'Regulatory considerations', type: 'textarea', prompt: 'If applicable.' },
-					{ key: 'sc.dependencies', label: 'Technical dependencies', type: 'textarea' },
-					{ key: 'sc.limits', label: 'Implementation limitations', type: 'textarea' },
+					{ key: 'sc.access', label: 'Permissions & access requirements', type: 'textarea', extra: true },
+					{ key: 'sc.privacy', label: 'Privacy & security considerations', type: 'textarea', extra: true },
+					{ key: 'sc.regulatory', label: 'Regulatory considerations', type: 'textarea', prompt: 'If applicable.', extra: true },
+					{ key: 'sc.dependencies', label: 'Technical dependencies', type: 'textarea', extra: true },
+					{ key: 'sc.limits', label: 'Implementation limitations', type: 'textarea', extra: true },
 					{ key: 'sc.risks', label: 'Major feasibility risks', type: 'textarea', wide: true }
 				]
 			}
@@ -259,19 +261,19 @@ export const PRODUCT_SCHEMA: SectionDef[] = [
 				title: 'Experience',
 				fields: [
 					{ key: 'bu.journey', label: 'Core user journey', type: 'textarea', wide: true },
-					{ key: 'bu.flow', label: 'User flow description', type: 'textarea' },
-					{ key: 'bu.interactions', label: 'Key product interactions', type: 'textarea' },
+					{ key: 'bu.flow', label: 'User flow description', type: 'textarea', extra: true },
+					{ key: 'bu.interactions', label: 'Key product interactions', type: 'textarea', extra: true },
 					{ key: 'bu.rationale', label: 'Design rationale', type: 'textarea' },
-					{ key: 'bu.decisions', label: 'Design decisions', type: 'textarea' },
+					{ key: 'bu.decisions', label: 'Design decisions', type: 'textarea', extra: true },
 					{ key: 'bu.limits', label: 'Known prototype limitations', type: 'textarea', wide: true }
 				]
 			},
 			{
 				title: 'Links',
 				fields: [
-					{ key: 'bu.wireframes', label: 'Wireframe link', type: 'url' },
+					{ key: 'bu.wireframes', label: 'Wireframe link', type: 'url', extra: true },
 					{ key: 'bu.prototype', label: 'Interactive prototype link', type: 'url' },
-					{ key: 'bu.resources', label: 'Supporting resources', type: 'textarea', wide: true }
+					{ key: 'bu.resources', label: 'Supporting resources', type: 'textarea', wide: true, extra: true }
 				]
 			}
 		]
@@ -284,7 +286,7 @@ export const PRODUCT_SCHEMA: SectionDef[] = [
 				title: 'Plan',
 				fields: [
 					{ key: 'va.objectives', label: 'Testing objectives', type: 'textarea' },
-					{ key: 'va.method', label: 'Testing methodology', type: 'textarea' },
+					{ key: 'va.method', label: 'Testing methodology', type: 'textarea', extra: true },
 					{ key: 'va.metrics', label: 'Success metrics', type: 'textarea', wide: true }
 				]
 			},
@@ -292,12 +294,12 @@ export const PRODUCT_SCHEMA: SectionDef[] = [
 				title: 'Results',
 				fields: [
 					{ key: 'va.findings', label: 'Key findings', type: 'textarea', wide: true },
-					{ key: 'va.usability', label: 'Usability issues', type: 'textarea' },
-					{ key: 'va.validated', label: 'Validated assumptions', type: 'textarea' },
-					{ key: 'va.invalidated', label: 'Invalidated assumptions', type: 'textarea' },
+					{ key: 'va.usability', label: 'Usability issues', type: 'textarea', extra: true },
+					{ key: 'va.validated', label: 'Validated assumptions', type: 'textarea', extra: true },
+					{ key: 'va.invalidated', label: 'Invalidated assumptions', type: 'textarea', extra: true },
 					{ key: 'va.improvements', label: 'Product improvements', type: 'textarea' },
 					{ key: 'va.risks', label: 'Remaining risks', type: 'textarea' },
-					{ key: 'va.next', label: 'Recommended next steps', type: 'textarea' }
+					{ key: 'va.next', label: 'Recommended next steps', type: 'textarea', extra: true }
 				]
 			}
 		],
@@ -342,12 +344,12 @@ export const PRODUCT_SCHEMA: SectionDef[] = [
 				title: 'Story',
 				fields: [
 					{ key: 'sh.story', label: 'Product story', type: 'textarea', wide: true },
-					{ key: 'sh.problem', label: 'Problem summary', type: 'textarea' },
-					{ key: 'sh.insights', label: 'Customer insights', type: 'textarea' },
-					{ key: 'sh.diff', label: 'Product differentiation', type: 'textarea' },
-					{ key: 'sh.business', label: 'Business model summary', type: 'textarea' },
-					{ key: 'sh.feasibility', label: 'Feasibility summary', type: 'textarea' },
-					{ key: 'sh.testing', label: 'Testing & iteration summary', type: 'textarea' },
+					{ key: 'sh.problem', label: 'Problem summary', type: 'textarea', extra: true },
+					{ key: 'sh.insights', label: 'Customer insights', type: 'textarea', extra: true },
+					{ key: 'sh.diff', label: 'Product differentiation', type: 'textarea', extra: true },
+					{ key: 'sh.business', label: 'Business model summary', type: 'textarea', extra: true },
+					{ key: 'sh.feasibility', label: 'Feasibility summary', type: 'textarea', extra: true },
+					{ key: 'sh.testing', label: 'Testing & iteration summary', type: 'textarea', extra: true },
 					{ key: 'sh.roadmap', label: 'Future roadmap', type: 'textarea', wide: true }
 				]
 			},
@@ -358,7 +360,7 @@ export const PRODUCT_SCHEMA: SectionDef[] = [
 					{ key: 'sh.prototype', label: 'Prototype link', type: 'url' },
 					{ key: 'sh.demoFlow', label: 'Demo flow', type: 'textarea' },
 					{ key: 'sh.judgeQs', label: 'Potential judge questions', type: 'textarea' },
-					{ key: 'sh.evidence', label: 'Supporting evidence', type: 'textarea', wide: true }
+					{ key: 'sh.evidence', label: 'Supporting evidence', type: 'textarea', wide: true, extra: true }
 				]
 			}
 		]
@@ -366,13 +368,3 @@ export const PRODUCT_SCHEMA: SectionDef[] = [
 ];
 
 export const sectionFor = (phase: PhaseKey) => PRODUCT_SCHEMA.find((s) => s.phase === phase)!;
-
-/** Fraction of fields with a non-empty value — informational only, never a "score". */
-export function sectionFill(phase: PhaseKey, fields: Record<string, { value: unknown }>): { filled: number; total: number } {
-	const defs = sectionFor(phase).groups.flatMap((g) => g.fields);
-	const filled = defs.filter((d) => {
-		const v = fields[d.key]?.value;
-		return Array.isArray(v) ? v.length > 0 : typeof v === 'string' ? v.trim() !== '' : v != null;
-	}).length;
-	return { filled, total: defs.length };
-}

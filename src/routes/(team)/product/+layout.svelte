@@ -40,7 +40,6 @@
 
 <div class="head">
 	<div>
-		<span class="eyebrow">My Product</span>
 		<h1>{name}</h1>
 	</div>
 	<div class="tools">
@@ -59,11 +58,7 @@
 	</a>
 </nav>
 
-{#if data.archived}
-	<p class="shared-note">This semester is archived — documentation is read-only.</p>
-{:else}
-	<p class="shared-note">Shared workspace — changes save automatically and are visible to your whole team and mentor.</p>
-{/if}
+{#if data.archived}<p class="archived-note">This semester is archived, so everything here is read-only.</p>{/if}
 
 {@render children()}
 
@@ -75,9 +70,6 @@
 		justify-content: space-between;
 		gap: var(--sp-3);
 		margin-bottom: var(--sp-4);
-	}
-	.eyebrow {
-		@include eyebrow;
 	}
 	h1 {
 		font-size: var(--fs-xl);
@@ -102,6 +94,7 @@
 		border-radius: var(--r-md);
 		background: var(--c-surface);
 		border: 1px solid var(--c-border);
+		margin-bottom: var(--sp-5);
 		overflow-x: auto;
 		scrollbar-width: none;
 		@include up($bp-md) {
@@ -135,9 +128,9 @@
 		margin: 0 4px;
 		flex-shrink: 0;
 	}
-	.shared-note {
-		font-size: var(--fs-xs);
-		color: var(--c-text-faint);
-		margin: var(--sp-2) 0 var(--sp-5);
+	.archived-note {
+		font-size: var(--fs-sm);
+		color: var(--c-text-muted);
+		margin-top: var(--sp-2);
 	}
 </style>

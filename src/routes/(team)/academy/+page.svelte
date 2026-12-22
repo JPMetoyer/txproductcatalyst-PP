@@ -4,6 +4,6 @@
 	let { data } = $props();
 </script>
 
-<svelte:head><title>PM Academy · TPC Studio</title></svelte:head>
-<PageHeader title="PM Academy" subtitle="Every GM session, its key ideas, and where to apply them in your product. No quizzes, no grades." />
+<svelte:head><title>Resources · TPC Studio</title></svelte:head>
+<PageHeader title="Resources" />
 <LessonList lessons={data.lessons} today={data.today} />

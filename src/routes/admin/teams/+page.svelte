@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
+	import { page } from '$app/state';
 	import { Plus, KeyRound, LogOut, Copy, TriangleAlert, X, UserPlus } from '@lucide/svelte';
 	import { JOURNEY, phaseMeta } from '$lib/config/phases';
 	import PageHeader from '$lib/components/ui/PageHeader.svelte';
@@ -12,7 +13,8 @@
 
 	let { data, form } = $props();
 
-	let creating = $state(false);
+	// The overview's "Create team" button links to ?new.
+	let creating = $state(page.url.searchParams.has('new'));
 	let busy = $state(false);
 	let confirmTarget = $state<{ id: string; name: string; kind: 'reset' | 'revoke' } | null>(null);
 	let shownCredentials = $state<{ team: string; login: string; password: string } | null>(null);
@@ -50,7 +52,7 @@
 
 <svelte:head><title>Teams · Admin · TPC Studio</title></svelte:head>
 
-<PageHeader title="Teams" subtitle="Roster changes never delete or reset a team's product documentation.">
+<PageHeader title="Teams" subtitle="By the GM calendar, teams should be in {phaseMeta(data.recommended).label}.">
 	{#snippet actions()}<Button variant="primary" icon={Plus} onclick={() => (creating = true)}>Create team</Button>{/snippet}
 </PageHeader>
 
@@ -66,7 +68,6 @@
 						<label class="sr-only" for="name-{t.id}">Team name</label>
 						<input id="name-{t.id}" name="name" value={t.name} required minlength="2" maxlength="80" onchange={(e) => e.currentTarget.form?.requestSubmit()} />
 					</form>
-					<p class="login">Login: <code>{t.login ?? '—'}</code></p>
 					<div class="roster">
 						{#each t.roster as m (m.id)}
 							<span class="member">
@@ -83,10 +84,10 @@
 					</div>
 				</div>
 				<div class="assign">
-					<form method="POST" action="?/phase" use:enhance={submit} class="span">
+					<form method="POST" action="?/phase" use:enhance={submit}>
 						<input type="hidden" name="teamId" value={t.id} />
 						<label>
-							<span>Phase <em>(calendar: {phaseMeta(data.recommended).label})</em></span>
+							<span>Phase</span>
 							<select name="phase" value={t.currentPhase} onchange={(e) => e.currentTarget.form?.requestSubmit()}>
 								{#each JOURNEY as p}<option value={p}>{phaseMeta(p).label}</option>{/each}
 							</select>
@@ -113,10 +114,12 @@
 						</label>
 					</form>
 				</div>
-				<div class="acts">
+				<details class="access">
+					<summary>Login</summary>
+					<p class="login"><code>{t.login ?? '—'}</code></p>
 					<Button size="sm" variant="ghost" icon={KeyRound} onclick={() => (confirmTarget = { id: t.id, name: t.name, kind: 'reset' })}>Reset credentials</Button>
 					<Button size="sm" variant="ghost" icon={LogOut} onclick={() => (confirmTarget = { id: t.id, name: t.name, kind: 'revoke' })}>Revoke sessions</Button>
-				</div>
+				</details>
 			</article>
 		{/each}
 	</div>
@@ -201,9 +204,9 @@
 		@include card;
 		padding: var(--sp-4) var(--sp-5);
 		display: grid;
-		gap: var(--sp-4);
+		gap: var(--sp-3) var(--sp-5);
 		@include up($bp-lg) {
-			grid-template-columns: 1.4fr 1fr auto;
+			grid-template-columns: 1fr 1.4fr;
 			align-items: center;
 		}
 	}
@@ -275,25 +278,27 @@
 			@include focus-ring;
 		}
 	}
-	.span {
-		grid-column: 1 / -1;
-	}
-	em {
-		font-style: normal;
-		text-transform: none;
-		letter-spacing: 0;
-		font-weight: 500;
-	}
 	.check {
 		flex-direction: row !important;
 		align-items: center;
 		gap: var(--sp-2) !important;
 		font-weight: 500 !important;
 	}
+	.access {
+		font-size: var(--fs-sm);
+		@include up($bp-lg) {
+			grid-column: 1 / -1;
+		}
+		summary {
+			width: fit-content;
+			cursor: pointer;
+			color: var(--c-text-muted);
+		}
+	}
 	.login {
 		font-size: var(--fs-xs);
 		color: var(--c-text-muted);
-		margin: 2px 0 var(--sp-2);
+		margin: var(--sp-2) 0;
 	}
 	code {
 		font-size: var(--fs-xs);
@@ -321,8 +326,10 @@
 	}
 	.assign {
 		display: grid;
-		grid-template-columns: 1fr 1fr;
 		gap: var(--sp-2);
+		@include up($bp-sm) {
+			grid-template-columns: repeat(3, 1fr);
+		}
 		label {
 			display: flex;
 			flex-direction: column;
@@ -338,15 +345,6 @@
 			padding: 6px 8px;
 			border: 1px solid var(--c-border-strong);
 			border-radius: var(--r-sm);
-		}
-	}
-	.acts {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 2px;
-		@include up($bp-lg) {
-			flex-direction: column;
-			align-items: flex-start;
 		}
 	}
 	.form {

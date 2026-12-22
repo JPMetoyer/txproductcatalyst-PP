@@ -140,6 +140,7 @@
 		color: var(--c-text-muted);
 	}
 	.scroll {
+		position: relative; // contains the visually hidden header label, which otherwise widens the page on phones
 		overflow-x: auto;
 		border: 1px solid var(--c-border);
 		border-radius: var(--r-md);

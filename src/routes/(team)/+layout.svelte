@@ -1,18 +1,28 @@
 <script lang="ts">
-	import { House, Store, Layers, GraduationCap, Briefcase, Presentation } from '@lucide/svelte';
+	import { House, Store, Layers, GraduationCap, Presentation } from '@lucide/svelte';
 	import AppShell, { type NavItem } from '$lib/components/layout/AppShell.svelte';
 
 	let { data, children } = $props();
 
-	const nav: NavItem[] = [
+	const challenges: NavItem = { href: '/challenges', label: 'Challenges', icon: Store };
+	const teamNav: NavItem[] = [
 		{ href: '/home', label: 'Home', icon: House },
-		{ href: '/challenges', label: 'Challenge Marketplace', icon: Store },
 		{ href: '/product', label: 'My Product', icon: Layers },
-		{ href: '/academy', label: 'PM Academy', icon: GraduationCap },
-		{ href: '/career', label: 'Career Center', icon: Briefcase },
+		challenges,
+		{
+			href: '/academy',
+			label: 'Resources',
+			icon: GraduationCap,
+			tabs: [
+				{ href: '/academy', label: 'GM lessons' },
+				{ href: '/career', label: 'Career Center' }
+			]
+		},
 		{ href: '/demo-day', label: 'Demo Day', icon: Presentation }
 	];
-	const sub = $derived(data.ctx ? `${data.ctx.semester.name} · ${data.ctx.semester.theme}` : 'Public preview');
+	// Signed-out visitors can only open the public marketplace.
+	const nav = $derived(data.ctx ? teamNav : [challenges]);
+	const sub = $derived(data.ctx ? data.ctx.semester.name : 'Public preview');
 </script>
 
 <AppShell {nav} workspaceName={data.ctx?.team.name ?? 'TPC Studio'} workspaceSub={sub} roleLabel={data.ctx ? 'Team workspace' : 'Browsing'} settingsHref={data.ctx ? '/settings' : undefined} signedIn={!!data.ctx}>
