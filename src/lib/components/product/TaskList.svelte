@@ -1,7 +1,6 @@
 <script lang="ts">
 	import { Plus, Trash2, Pencil, Check, X } from '@lucide/svelte';
 	import Avatar from '$lib/components/ui/Avatar.svelte';
-	import EmptyState from '$lib/components/ui/EmptyState.svelte';
 	import { toast } from '$lib/stores/toast.svelte';
 	import { fmtShort } from '$lib/utils/format';
 	import type { Task, TeamMember } from '$lib/types/domain';
@@ -70,6 +69,7 @@
 <form class="add" onsubmit={add}>
 	<label class="sr-only" for="new-task">New task</label>
 	<input id="new-task" class="title" placeholder="Add a task…" bind:value={title} />
+	{#if title.trim()}
 	<div class="row">
 		<label class="sr-only" for="new-assignee">Assign to</label>
 		<select id="new-assignee" bind:value={assignee}>
@@ -78,12 +78,13 @@
 		</select>
 		<label class="sr-only" for="new-due">Due date</label>
 		<input id="new-due" type="date" bind:value={due} />
-		<button class="add-btn" type="submit" aria-label="Add task" disabled={!title.trim()}><Plus size={16} /></button>
+		<button class="add-btn" type="submit" aria-label="Add task" ><Plus size={16} /></button>
 	</div>
+	{/if}
 </form>
 
 {#if open.length === 0}
-	<EmptyState title="No open tasks" body="Break your next milestone into small tasks and split them up." mascot={false} />
+	<p class="none">No open tasks.</p>
 {:else}
 	<ul class="tasks">
 		{#each open as t (t.id)}
@@ -176,10 +177,6 @@
 		background: var(--tpc-ink);
 		color: #fff;
 		cursor: pointer;
-		&:disabled {
-			opacity: 0.35;
-			cursor: default;
-		}
 	}
 	.tasks {
 		list-style: none;
@@ -253,6 +250,10 @@
 			background: var(--c-surface-2);
 			color: var(--c-text);
 		}
+	}
+	.none {
+		font-size: var(--fs-sm);
+		color: var(--c-text-muted);
 	}
 	.toggle-done {
 		margin-top: var(--sp-2);

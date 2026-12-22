@@ -3,22 +3,17 @@
 	import { goto } from '$app/navigation';
 	import { enhance } from '$app/forms';
 	import { ArrowLeft, MessageCircleQuestion, Flag } from '@lucide/svelte';
-	import Avatar from '$lib/components/ui/Avatar.svelte';
-	import Badge from '$lib/components/ui/Badge.svelte';
 	import Button from '$lib/components/ui/Button.svelte';
 	import Card from '$lib/components/ui/Card.svelte';
 	import EmptyState from '$lib/components/ui/EmptyState.svelte';
 	import Modal from '$lib/components/ui/Modal.svelte';
 	import MilestoneStatusBadge from '$lib/components/ui/MilestoneStatusBadge.svelte';
-	import FieldInput from '$lib/components/product/FieldInput.svelte';
-	import LogTable from '$lib/components/product/LogTable.svelte';
+	import SectionFields from '$lib/components/product/SectionFields.svelte';
 	import DecisionLog from '$lib/components/product/DecisionLog.svelte';
-	import JourneyStrip from '$lib/components/product/JourneyStrip.svelte';
 	import { JOURNEY, PHASES, phaseMeta } from '$lib/config/phases';
-	import { sectionFor } from '$lib/config/product-schema';
 	import { workspace } from '$lib/stores/workspace.svelte';
 	import { toast } from '$lib/stores/toast.svelte';
-	import { fmtDate, timeAgo } from '$lib/utils/format';
+	import { fmtDate } from '$lib/utils/format';
 	import type { MilestoneStatus, PhaseKey } from '$lib/types/domain';
 	import type { SubmitFunction } from '@sveltejs/kit';
 
@@ -27,13 +22,14 @@
 	// Mentors read documentation and can start comment threads, but never edit fields.
 	$effect.pre(() => workspace.init(data.product, data.comments, { readonly: true, canStartThreads: true, canComment: true, force: true }));
 
-	const tabs = ['overview', 'docs', 'decisions', 'review'] as const;
+	const tabs = ['docs', 'review'] as const;
 	type Tab = (typeof tabs)[number];
-	const tabLabels: Record<Tab, string> = { overview: 'Overview', docs: 'Documentation', decisions: 'Decision log', review: 'Milestone review' };
-	const tab = $derived((page.url.searchParams.get('tab') as Tab) ?? 'overview');
+	const tabLabels: Record<Tab, string> = { docs: 'Their work', review: 'Milestone review' };
+	const tab = $derived<Tab>(page.url.searchParams.get('tab') === 'review' ? 'review' : 'docs');
 	const setTab = (t: Tab) => goto(`?tab=${t}`, { replaceState: true, noScroll: true, keepFocus: true });
 
-	let docPhase = $state<PhaseKey>('overview');
+	// Older links use ?tab=decisions.
+	let docPhase = $state<PhaseKey | 'decisions'>(page.url.searchParams.get('tab') === 'decisions' ? 'decisions' : 'overview');
 	const reviewOf = (id: string) => data.reviews.find((r) => r.milestoneId === id);
 	const defaultMs = $derived(data.milestones.find((m) => m.targetDate >= data.today) ?? data.milestones.at(-1));
 	let msId = $state('');
@@ -68,17 +64,20 @@
 
 <svelte:head><title>{team.name} · Mentor · TPC Studio</title></svelte:head>
 
-<a class="back" href="/mentor/teams"><ArrowLeft size={16} aria-hidden="true" /> Assigned teams</a>
+<a class="back" href="/mentor"><ArrowLeft size={16} aria-hidden="true" /> My teams</a>
 
 <header class="head">
 	<div>
 		<h1>{team.name}</h1>
-		<p>{team.challengeTitle ?? 'No challenge'} · currently in <strong>{phaseMeta(team.currentPhase).label}</strong></p>
+		<p>{[team.challengeTitle ?? 'No challenge', team.roster.map((m) => m.name).join(', ')].filter(Boolean).join(' · ')}</p>
 	</div>
 	<div class="right">
-		<div class="roster" aria-label="Team roster">
-			{#each team.roster as m (m.id)}<Avatar name={m.name} size={32} />{/each}
-		</div>
+		<form method="POST" action="?/phase" use:enhance={submit} class="phase-form">
+			<label for="phase">Phase</label>
+			<select id="phase" name="phase" value={team.currentPhase} onchange={(e) => e.currentTarget.form?.requestSubmit()}>
+				{#each JOURNEY as p}<option value={p}>{phaseMeta(p).label}{p === team.recommendedPhase ? ' (on schedule)' : ''}</option>{/each}
+			</select>
+		</form>
 		<Button size="sm" variant="danger" icon={Flag} onclick={() => (flagging = true)}>Flag for Academics</Button>
 	</div>
 </header>
@@ -101,63 +100,22 @@
 	{/each}
 </div>
 
-{#if tab === 'overview'}
-	<div class="grid">
-		<Card title="Journey">
-			<JourneyStrip current={team.currentPhase} started={JOURNEY.slice(0, JOURNEY.indexOf(team.currentPhase) + 1)} />
-			<form method="POST" action="?/phase" use:enhance={submit} class="phase-form">
-				<label for="phase">Team's actual phase</label>
-				<select id="phase" name="phase" value={team.currentPhase} onchange={(e) => e.currentTarget.form?.requestSubmit()}>
-					{#each JOURNEY as p}<option value={p}>{phaseMeta(p).label}</option>{/each}
-				</select>
-				<span class="hint">Calendar suggests <strong>{phaseMeta(team.recommendedPhase).label}</strong>. Teams can edit every phase either way.</span>
-			</form>
-		</Card>
-		<Card title="Milestone history">
-			<ul class="ms">
-				{#each data.milestones as m (m.id)}
-					<li>
-						<span>M{m.number} · {m.title}</span>
-						<MilestoneStatusBadge status={reviewOf(m.id)?.status ?? 'upcoming'} />
-					</li>
-				{/each}
-			</ul>
-		</Card>
-		<Card title="Roster">
-			<ul class="people">{#each team.roster as m (m.id)}<li><Avatar name={m.name} size={26} /> {m.name}</li>{/each}</ul>
-		</Card>
-		<Card title="Product overview">
-			{#if workspace.product}
-				<div class="ro-fields">
-					{#each sectionFor('overview').groups[0].fields as def (def.key)}<FieldInput {def} readonly />{/each}
-				</div>
-			{:else}
-				<EmptyState title="No documentation yet" body="This team hasn't started their product workspace." mascot={false} />
-			{/if}
-		</Card>
-	</div>
-{:else if tab === 'docs'}
+{#if tab === 'docs'}
 	{#if workspace.product}
 		<div class="phase-pick" role="group" aria-label="Section">
 			{#each PHASES as p (p.key)}
 				<button class:on={docPhase === p.key} aria-pressed={docPhase === p.key} onclick={() => (docPhase = p.key)}>{p.label}</button>
 			{/each}
+			<button class:on={docPhase === 'decisions'} aria-pressed={docPhase === 'decisions'} onclick={() => (docPhase = 'decisions')}>Decision log</button>
 		</div>
-		<p class="ro-note">Read-only. Use <strong>Comment</strong> under any field to leave a note; the team can reply and resolve it.</p>
-		{#each sectionFor(docPhase).groups as g (g.title)}
-			<section class="group">
-				<h3>{g.title}</h3>
-				<div class="ro-fields">{#each g.fields as def (def.key)}<FieldInput {def} readonly />{/each}</div>
-			</section>
-		{/each}
-		{#each sectionFor(docPhase).tables ?? [] as t (t.kind)}
-			<section class="group"><LogTable def={t} readonly /></section>
-		{/each}
+		{#if docPhase === 'decisions'}
+			<DecisionLog decisions={workspace.product.decisions} />
+		{:else}
+			{#key docPhase}<SectionFields phase={docPhase} />{/key}
+		{/if}
 	{:else}
 		<EmptyState title="No documentation yet" body="This team hasn't started their product workspace." />
 	{/if}
-{:else if tab === 'decisions'}
-	<DecisionLog decisions={workspace.product?.decisions ?? []} />
 {:else if ms}
 	<div class="review">
 		{#key ms.id}
@@ -165,12 +123,11 @@
 				<div class="ms-pick">
 					<label for="ms">Milestone</label>
 					<select id="ms" name="milestoneId" bind:value={msId}>
-						{#each data.milestones as m (m.id)}<option value={m.id}>M{m.number} — {m.title} ({m.afterGm})</option>{/each}
+						{#each data.milestones as m (m.id)}<option value={m.id}>{m.title}{m.afterGm ? ` (${m.afterGm})` : ''}</option>{/each}
 					</select>
 					<MilestoneStatusBadge status={existing?.status ?? 'upcoming'} />
 				</div>
-				<p class="sep-note">Milestone feedback is separate from field comments. The team sees it on their Home page.</p>
-				<label><span>Feedback</span><textarea name="feedback" rows="4" placeholder="What's strong? What needs more evidence?" maxlength="5000">{existing?.feedback ?? ''}</textarea></label>
+				<label><span>Feedback (shown on the team's Home page)</span><textarea name="feedback" rows="4" placeholder="What's strong? What needs more evidence?" maxlength="5000">{existing?.feedback ?? ''}</textarea></label>
 				<label><span>Recommended next steps</span><textarea name="nextSteps" rows="3" maxlength="5000">{existing?.nextSteps ?? ''}</textarea></label>
 				<label><span>Blockers</span><textarea name="blockers" rows="2" placeholder="Anything the team is stuck on" maxlength="2000">{existing?.blockers ?? ''}</textarea></label>
 				<div class="row">
@@ -190,13 +147,11 @@
 		{/key}
 
 		<aside>
-			<Card title="Discussion guide" eyebrow="~10–15 minutes">
+			<Card title="Questions to ask">
 				<ol class="qs">
 					{#each ms.reviewQuestions as q}<li><MessageCircleQuestion size={16} aria-hidden="true" /> {q}</li>{/each}
 				</ol>
-				<p class="lbl">Review areas</p>
-				<div class="chips">{#each ms.reviewAreas as a}<Badge>{a}</Badge>{/each}</div>
-				<p class="lbl">Relevant documentation</p>
+				<p class="lbl">Look at first</p>
 				<div class="chips">
 					{#each ms.relatedPhases as p}
 						<button
@@ -208,7 +163,6 @@
 						>
 					{/each}
 				</div>
-				{#if ms.targetDate}<p class="target">Target: {fmtDate(ms.targetDate)}</p>{/if}
 			</Card>
 		</aside>
 	</div>
@@ -260,12 +214,6 @@
 		align-items: center;
 		gap: var(--sp-3);
 		flex-wrap: wrap;
-	}
-	.roster {
-		display: flex;
-		:global(.av + .av) {
-			margin-left: -8px;
-		}
 	}
 	.flagged {
 		display: flex;
@@ -327,30 +275,10 @@
 			}
 		}
 	}
-	.ro-note,
-	.sep-note {
-		font-size: var(--fs-xs);
-		color: var(--c-text-muted);
-		margin-bottom: var(--sp-3);
-	}
-	.sep-note {
-		margin: calc(var(--sp-2) * -1) 0 0;
-	}
-	.grid {
-		display: grid;
-		gap: var(--sp-4);
-		@include up($bp-lg) {
-			grid-template-columns: 1fr 1fr;
-		}
-	}
 	.phase-form {
 		display: flex;
-		flex-wrap: wrap;
 		align-items: center;
 		gap: var(--sp-2);
-		margin-top: var(--sp-4);
-		padding-top: var(--sp-3);
-		border-top: 1px solid var(--c-border);
 		font-size: var(--fs-sm);
 		label {
 			font-weight: 600;
@@ -359,45 +287,7 @@
 			padding: 5px 8px;
 			border: 1px solid var(--c-border-strong);
 			border-radius: var(--r-sm);
-		}
-		.hint {
-			flex-basis: 100%;
-			font-size: var(--fs-xs);
-			color: var(--c-text-muted);
-		}
-	}
-	.ms,
-	.people {
-		list-style: none;
-		margin: 0;
-		padding: 0;
-		display: grid;
-		gap: var(--sp-2);
-		li {
-			display: flex;
-			align-items: center;
-			justify-content: space-between;
-			gap: var(--sp-2);
-			font-size: var(--fs-sm);
-		}
-	}
-	.people li {
-		justify-content: flex-start;
-	}
-	.ro-fields {
-		display: grid;
-		gap: var(--sp-4);
-		@include up($bp-md) {
-			grid-template-columns: 1fr 1fr;
-		}
-	}
-	.group {
-		@include card;
-		padding: var(--sp-5);
-		margin-bottom: var(--sp-4);
-		h3 {
-			font-size: var(--fs-md);
-			margin-bottom: var(--sp-3);
+			background: var(--c-surface);
 		}
 	}
 	.review {
@@ -502,7 +392,6 @@
 		font-size: var(--fs-xs);
 		cursor: pointer;
 	}
-	.target,
 	.muted {
 		margin-top: var(--sp-4);
 		font-size: var(--fs-xs);

@@ -8,8 +8,8 @@
 	let { lesson: l, back, forTeam = true }: { lesson: Lesson; back: string; forTeam?: boolean } = $props();
 	const tools = $derived(
 		[
-			l.relatedPhase === 'monetize' && { href: '/product/tools/business-model', label: 'Business Model Studio', icon: Calculator },
-			l.relatedPhase === 'scope' && { href: '/product/tools/feasibility', label: 'Feasibility Explorer', icon: FlaskConical }
+			l.relatedPhase === 'monetize' && { href: '/product/tools/business-model', label: 'Business model calculator', icon: Calculator },
+			l.relatedPhase === 'scope' && { href: '/product/tools/feasibility', label: 'Feasibility check', icon: FlaskConical }
 		].filter(Boolean) as { href: string; label: string; icon: typeof Calculator }[]
 	);
 </script>
@@ -48,9 +48,6 @@
 		{/if}
 	</article>
 	<aside>
-		{#if l.topics.length}
-			<div class="box"><p class="lbl">Topics</p><div class="chips">{#each l.topics as t}<span>{t}</span>{/each}</div></div>
-		{/if}
 		{#if forTeam && tools.length}
 			<div class="box">
 				<p class="lbl">Relevant PM tools</p>
@@ -181,17 +178,6 @@
 	}
 	.lbl {
 		@include eyebrow;
-	}
-	.chips {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 6px;
-		span {
-			padding: 2px 9px;
-			border-radius: 999px;
-			background: var(--c-surface-2);
-			font-size: var(--fs-xs);
-		}
 	}
 	.tool {
 		display: flex;

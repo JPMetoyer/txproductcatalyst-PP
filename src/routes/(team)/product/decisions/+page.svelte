@@ -14,7 +14,7 @@
 	let draft = $state<Decision | null>(null);
 
 	function blank(): Decision {
-		return { id: crypto.randomUUID(), productId: workspace.product!.id, title: '', date: data.today, phase: 'discover', description: '', alternatives: '', evidence: '', reasoning: '', attribution: '', status: 'proposed' };
+		return { id: crypto.randomUUID(), productId: workspace.product!.id, title: '', date: data.today, phase: data.ctx!.team.currentPhase, description: '', alternatives: '', evidence: '', reasoning: '', attribution: '', status: 'accepted' };
 	}
 	function edit(d?: Decision) {
 		draft = d ? { ...d } : blank();
@@ -44,7 +44,7 @@
 <div class="intro">
 	<div>
 		<h2>Decision log</h2>
-		<p>How your product evolved — and why. Great material for Demo Day and recruiting interviews.</p>
+		<p>What changed and why. Handy for Demo Day and interviews.</p>
 	</div>
 	{#if !workspace.readonly}<Button variant="primary" icon={Plus} onclick={() => edit()}>Log a decision</Button>{/if}
 </div>
@@ -54,26 +54,31 @@
 <Modal {open} title={isNew ? 'Log a decision' : 'Edit decision'} onclose={() => (open = false)} wide>
 	{#if draft}
 		<form id="decision-form" class="form" onsubmit={save}>
-			<label class="wide"><span>Decision title *</span><input required bind:value={draft.title} placeholder="e.g. Pivot to property managers as paying customer" /></label>
-			<label><span>Date</span><input type="date" bind:value={draft.date} /></label>
-			<label>
-				<span>Phase</span>
-				<select bind:value={draft.phase}>{#each JOURNEY as p}<option value={p}>{phaseMeta(p).label}</option>{/each}</select>
-			</label>
-			<label>
-				<span>Status</span>
-				<select bind:value={draft.status}>
-					<option value="proposed">Proposed</option>
-					<option value="accepted">Accepted</option>
-					<option value="reconsidering">Reconsidering</option>
-					<option value="reversed">Reversed</option>
-				</select>
-			</label>
-			<label><span>Attribution (optional)</span><input bind:value={draft.attribution} placeholder="Who drove this?" /></label>
-			<label class="wide"><span>Description</span><textarea rows="2" bind:value={draft.description}></textarea></label>
-			<label class="wide"><span>Alternatives considered</span><textarea rows="2" bind:value={draft.alternatives}></textarea></label>
-			<label class="wide"><span>Supporting evidence</span><textarea rows="2" bind:value={draft.evidence}></textarea></label>
-			<label class="wide"><span>Reasoning</span><textarea rows="2" bind:value={draft.reasoning}></textarea></label>
+			<label class="wide"><span>What did you decide? *</span><input required bind:value={draft.title} placeholder="e.g. Pivot to property managers as paying customer" /></label>
+			<label class="wide"><span>Why?</span><textarea rows="2" bind:value={draft.reasoning}></textarea></label>
+			<label class="wide"><span>Evidence</span><textarea rows="2" bind:value={draft.evidence}></textarea></label>
+			<details class="wide" open={!isNew}>
+				<summary>More detail</summary>
+				<div class="form">
+					<label><span>Date</span><input type="date" bind:value={draft.date} /></label>
+					<label>
+						<span>Phase</span>
+						<select bind:value={draft.phase}>{#each JOURNEY as p}<option value={p}>{phaseMeta(p).label}</option>{/each}</select>
+					</label>
+					<label>
+						<span>Status</span>
+						<select bind:value={draft.status}>
+							<option value="proposed">Proposed</option>
+							<option value="accepted">Accepted</option>
+							<option value="reconsidering">Reconsidering</option>
+							<option value="reversed">Reversed</option>
+						</select>
+					</label>
+					<label><span>Who drove this?</span><input bind:value={draft.attribution} /></label>
+					<label class="wide"><span>Description</span><textarea rows="2" bind:value={draft.description}></textarea></label>
+					<label class="wide"><span>Alternatives considered</span><textarea rows="2" bind:value={draft.alternatives}></textarea></label>
+				</div>
+			</details>
 		</form>
 	{/if}
 	{#snippet footer()}
@@ -104,13 +109,19 @@
 		@include up($bp-sm) {
 			grid-template-columns: 1fr 1fr;
 		}
+		.wide {
+			grid-column: 1 / -1;
+		}
+		summary {
+			cursor: pointer;
+			font-size: var(--fs-sm);
+			font-weight: 600;
+			margin-bottom: var(--sp-2);
+		}
 		label {
 			display: flex;
 			flex-direction: column;
 			gap: 4px;
-			&.wide {
-				grid-column: 1 / -1;
-			}
 			span {
 				font-size: var(--fs-sm);
 				font-weight: 600;

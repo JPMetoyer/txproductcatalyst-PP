@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
-	import { Plus, ArrowUp, ArrowDown, Pencil, Eye, EyeOff, Trash2 } from '@lucide/svelte';
+	import { Plus, ArrowUp, ArrowDown, Eye, EyeOff, Trash2 } from '@lucide/svelte';
 	import PageHeader from '$lib/components/ui/PageHeader.svelte';
 	import Button from '$lib/components/ui/Button.svelte';
 	import Badge from '$lib/components/ui/Badge.svelte';
@@ -26,7 +26,7 @@
 
 <svelte:head><title>Curriculum · Admin · TPC Studio</title></svelte:head>
 
-<PageHeader title="Curriculum" subtitle="GM sessions for PM Academy. Dates here are the semester's GM schedule and drive each team's recommended phase.">
+<PageHeader title="Curriculum" subtitle="GM dates set the phase each team is expected to be in.">
 	{#snippet actions()}
 		<SemesterPicker semesters={data.semesters} current={data.current} />
 		{#if data.current}<Button variant="primary" icon={Plus} href="/admin/curriculum/new{q}">New GM</Button>{/if}
@@ -44,11 +44,11 @@
 				<span class="gm">GM{l.gmNumber}</span>
 				<div class="main">
 					<div class="row">
-						<strong>{l.title}</strong>
+						<a class="title" href="/admin/curriculum/{l.id}{q}">{l.title}</a>
 						{#if l.published}<Badge tone="green">Published</Badge>{:else}<Badge>Draft</Badge>{/if}
 						{#if l.relatedPhase}<Badge tone="blue">{phaseMeta(l.relatedPhase as PhaseKey).label}</Badge>{/if}
 					</div>
-					<p>{l.scheduledDate ? fmtDate(l.scheduledDate) : 'No date set'} · {l.topics.join(', ') || 'No topics yet'}</p>
+					<p>{l.scheduledDate ? fmtDate(l.scheduledDate) : 'No date set'}</p>
 				</div>
 				<div class="acts">
 					<form method="POST" action="?/move" use:enhance>
@@ -65,7 +65,6 @@
 							{#if l.published}<EyeOff size={15} />{:else}<Eye size={15} />{/if}
 						</button>
 					</form>
-					<a class="icon-btn" href="/admin/curriculum/{l.id}{q}" title="Edit" aria-label="Edit GM{l.gmNumber}"><Pencil size={15} /></a>
 					<form method="POST" action="?/delete" use:enhance={confirmDelete}>
 						<input type="hidden" name="id" value={l.id} />
 						<button class="icon-btn danger" type="submit" title="Delete" aria-label="Delete GM{l.gmNumber}"><Trash2 size={15} /></button>
@@ -150,5 +149,8 @@
 			background: var(--tint-red);
 			color: var(--deep-red);
 		}
+	}
+	.title {
+		font-weight: 700;
 	}
 </style>

@@ -1,12 +1,10 @@
 <script lang="ts">
-	import { ArrowRight } from '@lucide/svelte';
 	import Badge from '$lib/components/ui/Badge.svelte';
-	import { phaseMeta } from '$lib/config/phases';
 	import { fmtDate } from '$lib/utils/format';
 
 	import type { Lesson } from '$lib/types/domain';
 
-	let { lessons: all, today: t, linkToProduct = true, base = '/academy' }: { lessons: Lesson[]; today: string; linkToProduct?: boolean; base?: string } = $props();
+	let { lessons: all, today: t, base = '/academy' }: { lessons: Lesson[]; today: string; base?: string } = $props();
 	const lessons = $derived(all.filter((l) => l.published).sort((a, b) => a.gmNumber - b.gmNumber));
 	const upcoming = $derived(lessons.find((l) => l.scheduledDate != null && l.scheduledDate >= t));
 </script>
@@ -22,15 +20,10 @@
 				</div>
 				<p class="date">{l.scheduledDate ? fmtDate(l.scheduledDate) : 'Date to be announced'}</p>
 				<p>{l.description}</p>
-				<ul class="topics">{#each l.topics as tp}<li>{tp}</li>{/each}</ul>
-				{#if linkToProduct && l.relatedPhase}
-					<a href="/product/{l.relatedPhase}">Apply it in {phaseMeta(l.relatedPhase).label} <ArrowRight size={14} aria-hidden="true" /></a>
-				{/if}
 			</div>
 		</li>
 	{/each}
 </ol>
-<p class="more">More sessions are published by the Academics Committee as the semester progresses.</p>
 
 <style lang="scss">
 	.lessons {
@@ -91,36 +84,6 @@
 	}
 	.date {
 		font-size: var(--fs-xs);
-		color: var(--c-text-muted);
-	}
-	.topics {
-		list-style: none;
-		padding: 0;
-		margin: 4px 0;
-		display: flex;
-		flex-wrap: wrap;
-		gap: 6px;
-		li {
-			padding: 2px 9px;
-			border-radius: 999px;
-			background: var(--c-surface-2);
-			font-size: var(--fs-xs);
-		}
-	}
-	a {
-		display: inline-flex;
-		align-items: center;
-		gap: 4px;
-		font-size: var(--fs-sm);
-		font-weight: 600;
-		text-decoration: none;
-		&:hover {
-			text-decoration: underline;
-		}
-	}
-	.more {
-		margin-top: var(--sp-4);
-		font-size: var(--fs-sm);
 		color: var(--c-text-muted);
 	}
 </style>

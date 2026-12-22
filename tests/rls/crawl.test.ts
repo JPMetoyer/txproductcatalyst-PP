@@ -39,7 +39,12 @@ describe.skipIf(!creds.length)('page crawl (needs dev server)', () => {
 	it('mentor pages', async (ctx) => {
 		if (!up) ctx.skip();
 		const t = ids.team;
-		await crawl('Priya Raman', ['/mentor', '/mentor/teams', `/mentor/teams/${t}`, `/mentor/teams/${t}?tab=docs`, `/mentor/teams/${t}?tab=decisions`, `/mentor/teams/${t}?tab=review`, '/mentor/reviews', '/mentor/academy', `/mentor/academy/${ids.lesson}`]);
+		await crawl('Priya Raman', ['/mentor', `/mentor/teams/${t}`, `/mentor/teams/${t}?tab=docs`, `/mentor/teams/${t}?tab=decisions`, `/mentor/teams/${t}?tab=review`, '/mentor/academy', `/mentor/academy/${ids.lesson}`]);
+	});
+	it('old mentor list pages lead to the mentor home', async (ctx) => {
+		if (!up) ctx.skip();
+		const { cookie } = await login('Priya Raman');
+		for (const p of ['/mentor/teams', '/mentor/reviews']) expect((await get(p, cookie)).headers.get('location'), p).toBe('/mentor');
 	});
 	it('admin pages', async (ctx) => {
 		if (!up) ctx.skip();

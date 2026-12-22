@@ -1,7 +1,4 @@
-import { loadTeamSummaries } from '$lib/server/teams';
-import { todayISO } from '$lib/server/repo';
+import { redirect } from '@sveltejs/kit';
 
-export const load = async ({ locals }) => {
-	const { teams, milestones, reviews = [] } = await loadTeamSummaries(locals.supabase, todayISO());
-	return { teams: teams.map((t) => ({ id: t.id, name: t.name })), milestones, reviews };
-};
+// Folded into the mentor home page. Kept so old links and bookmarks still work.
+export const load = () => redirect(308, '/mentor');

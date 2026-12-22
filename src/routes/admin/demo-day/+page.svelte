@@ -3,10 +3,10 @@
 	import { Plus, X } from '@lucide/svelte';
 	import PageHeader from '$lib/components/ui/PageHeader.svelte';
 	import Button from '$lib/components/ui/Button.svelte';
-	import Badge, { type Tone } from '$lib/components/ui/Badge.svelte';
+	import Badge from '$lib/components/ui/Badge.svelte';
 	import EmptyState from '$lib/components/ui/EmptyState.svelte';
 	import SemesterPicker from '$lib/components/ui/SemesterPicker.svelte';
-	import { READINESS, type RubricRow } from '$lib/config/demo-day';
+	import type { RubricRow } from '$lib/config/demo-day';
 	import { toast } from '$lib/stores/toast.svelte';
 
 	let { data, form } = $props();
@@ -24,7 +24,6 @@
 	let busy = $state(false);
 	const s = $derived(data.settings);
 	const res = $derived(s.resources.map((r) => (r.title === r.url ? r.url : `${r.title} | ${r.url}`)).join('\n'));
-	const readinessOf = (k: string) => READINESS.find((r) => r.key === k)!;
 
 	$effect(() => {
 		if (!form) return;
@@ -92,37 +91,19 @@
 			</section>
 			<div class="save"><Button variant="primary" type="submit" disabled={busy}>{busy ? 'Saving…' : 'Save Demo Day settings'}</Button></div>
 		</form>
-
-		<aside>
-			<h2>Team readiness</h2>
-			<p class="hint">Teams set this themselves on their Demo Day page.</p>
-			<ul>
-				{#each data.teams as t (t.id)}
-					{@const r = readinessOf(t.readiness)}
-					<li><span>{t.name}</span><Badge tone={r.tone as Tone} dot>{r.label}</Badge></li>
-				{:else}
-					<li class="hint">No teams this semester.</li>
-				{/each}
-			</ul>
-		</aside>
 	</div>
 {/if}
 
 <style lang="scss">
 	.layout {
-		display: grid;
-		gap: var(--sp-5);
-		@include up($bp-lg) {
-			grid-template-columns: 1fr 280px;
-		}
+		max-width: 860px;
 	}
 	form {
 		display: flex;
 		flex-direction: column;
 		gap: var(--sp-4);
 	}
-	section,
-	aside {
+	section {
 		@include card;
 		padding: var(--sp-5);
 		display: flex;
@@ -130,22 +111,6 @@
 		gap: var(--sp-3);
 		h2 {
 			font-size: var(--fs-md);
-		}
-	}
-	aside {
-		align-self: start;
-		ul {
-			list-style: none;
-			margin: 0;
-			padding: 0;
-			display: grid;
-			gap: var(--sp-2);
-		}
-		li {
-			display: flex;
-			justify-content: space-between;
-			gap: var(--sp-2);
-			font-size: var(--fs-sm);
 		}
 	}
 	.grid {
@@ -188,6 +153,9 @@
 		gap: 6px;
 	}
 	.rrow {
+		input {
+			min-width: 0;
+		}
 		display: grid;
 		grid-template-columns: 1fr 70px;
 		gap: 6px;

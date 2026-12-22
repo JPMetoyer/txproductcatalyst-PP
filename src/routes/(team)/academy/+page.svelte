@@ -5,5 +5,5 @@
 </script>
 
 <svelte:head><title>PM Academy · TPC Studio</title></svelte:head>
-<PageHeader title="PM Academy" subtitle="Every GM session, its key ideas, and where to apply them in your product. No quizzes, no grades." />
+<PageHeader title="PM Academy" />
 <LessonList lessons={data.lessons} today={data.today} />

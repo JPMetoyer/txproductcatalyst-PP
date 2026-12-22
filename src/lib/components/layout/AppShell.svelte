@@ -4,8 +4,8 @@
 		href: string;
 		label: string;
 		icon: Component<any>;
-		/** Match nested routes (default true except for exact root items). */
-		exact?: boolean;
+		/** Related pages grouped under this item, shown as tabs above the page. */
+		tabs?: { href: string; label: string }[];
 	}
 </script>
 
@@ -27,8 +27,11 @@
 	let { nav, workspaceName, workspaceSub, roleLabel, settingsHref, signedIn = true, children }: Props = $props();
 	let open = $state(false);
 
-	const isActive = (item: NavItem) =>
-		item.exact ? page.url.pathname === item.href : page.url.pathname === item.href || page.url.pathname.startsWith(item.href + '/');
+	const under = (href: string) => page.url.pathname === href || page.url.pathname.startsWith(href + '/');
+	// The most specific match wins, so /admin/teams highlights Teams rather than Overview (/admin).
+	const matched = (item: NavItem) => Math.max(0, ...[item.href, ...(item.tabs ?? []).map((t) => t.href)].filter(under).map((h) => h.length));
+	const active = $derived(nav.reduce<NavItem | null>((best, i) => (matched(i) > (best ? matched(best) : 0) ? i : best), null));
+	const tabs = $derived(active?.tabs ?? []);
 
 	// Close the mobile drawer after navigating.
 	$effect(() => {
@@ -70,7 +73,7 @@
 			{#each nav as item (item.href)}
 				{@const Icon = item.icon}
 				<li>
-					<a href={item.href} class:active={isActive(item)} aria-current={isActive(item) ? 'page' : undefined}>
+					<a href={item.href} class:active={item === active} aria-current={item === active ? 'page' : undefined}>
 						<Icon size={18} aria-hidden="true" />
 						{item.label}
 					</a>
@@ -94,6 +97,13 @@
 
 	<main id="main" tabindex="-1">
 		<div class="content">
+			{#if tabs.length}
+				<nav class="subtabs" aria-label="Related pages">
+					{#each tabs as t (t.href)}
+						<a href={t.href} class:active={under(t.href)} aria-current={under(t.href) ? 'page' : undefined}>{t.label}</a>
+					{/each}
+				</nav>
+			{/if}
 			{@render children()}
 		</div>
 	</main>
@@ -284,6 +294,22 @@
 		background: none;
 		cursor: pointer;
 		text-align: left;
+	}
+	.subtabs {
+		display: flex;
+		gap: var(--sp-1);
+		margin-bottom: var(--sp-5);
+		overflow-x: auto;
+		border-bottom: 1px solid var(--c-border);
+		a {
+			padding: 8px 14px;
+			border-radius: 0;
+			white-space: nowrap;
+			&.active {
+				background: none;
+				box-shadow: inset 0 -2px 0 var(--tpc-pink);
+			}
+		}
 	}
 	main {
 		min-width: 0;
