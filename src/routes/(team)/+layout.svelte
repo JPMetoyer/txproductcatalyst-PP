@@ -11,7 +11,7 @@
 		challenges,
 		{
 			href: '/academy',
-			label: 'PM Academy',
+			label: 'Resources',
 			icon: GraduationCap,
 			tabs: [
 				{ href: '/academy', label: 'GM lessons' },

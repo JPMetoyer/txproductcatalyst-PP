@@ -14,7 +14,7 @@
 	);
 </script>
 
-<a class="back" href={back}><ArrowLeft size={16} aria-hidden="true" /> PM Academy</a>
+<a class="back" href={back}><ArrowLeft size={16} aria-hidden="true" /> Resources</a>
 
 <header class="head">
 	<span class="gm">GM{l.gmNumber}</span>

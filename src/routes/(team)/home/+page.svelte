@@ -75,7 +75,8 @@
 		<Card title="Mentor feedback" id="feedback">
 			{#if feedback}
 				<blockquote>
-					<p>{feedback.body}</p>
+					{#if feedback.body}<p>{feedback.body}</p>{/if}
+					{#if feedback.nextSteps}<p class="steps"><strong>Next:</strong> {feedback.nextSteps}</p>{/if}
 					<footer>
 						<MessageSquare size={14} aria-hidden="true" />
 						{feedback.mentorName} · {timeAgo(feedback.at, new Date().toISOString())}
@@ -170,6 +171,12 @@
 		border-left: 3px solid var(--tpc-lavender);
 		p {
 			font-size: var(--fs-sm);
+		}
+		p {
+			white-space: pre-wrap;
+		}
+		.steps {
+			margin-top: var(--sp-2);
 		}
 		footer {
 			display: flex;

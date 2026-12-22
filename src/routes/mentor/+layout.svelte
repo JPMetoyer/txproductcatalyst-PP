@@ -5,7 +5,7 @@
 	let { data, children } = $props();
 	const nav: NavItem[] = [
 		{ href: '/mentor', label: 'My Teams', icon: House },
-		{ href: '/mentor/academy', label: 'PM Academy', icon: GraduationCap }
+		{ href: '/mentor/academy', label: 'Resources', icon: GraduationCap }
 	];
 </script>
 

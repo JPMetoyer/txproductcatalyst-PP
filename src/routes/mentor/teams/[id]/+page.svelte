@@ -42,6 +42,12 @@
 	const ms = $derived(data.milestones.find((m) => m.id === msId));
 	const existing = $derived(ms ? reviewOf(ms.id) : undefined);
 	let outcome = $state<MilestoneStatus>('reviewed');
+	// Start from the saved outcome, so editing an old review doesn't quietly clear a follow-up.
+	const savedOutcome = $derived<MilestoneStatus>(existing?.status === 'follow-up' ? 'follow-up' : 'reviewed');
+	$effect.pre(() => {
+		void msId; // reset when switching milestones too
+		outcome = savedOutcome;
+	});
 
 	const openFlags = $derived(data.flags.filter((f) => !f.clearedAt));
 	let flagging = $state(false);
@@ -128,7 +134,7 @@
 					<MilestoneStatusBadge status={existing?.status ?? 'upcoming'} />
 				</div>
 				<label><span>Feedback (shown on the team's Home page)</span><textarea name="feedback" rows="4" placeholder="What's strong? What needs more evidence?" maxlength="5000">{existing?.feedback ?? ''}</textarea></label>
-				<label><span>Recommended next steps</span><textarea name="nextSteps" rows="3" maxlength="5000">{existing?.nextSteps ?? ''}</textarea></label>
+				<label><span>Next steps (also shown on Home)</span><textarea name="nextSteps" rows="3" maxlength="5000">{existing?.nextSteps ?? ''}</textarea></label>
 				<label><span>Blockers</span><textarea name="blockers" rows="2" placeholder="Anything the team is stuck on" maxlength="2000">{existing?.blockers ?? ''}</textarea></label>
 				<div class="row">
 					<label>

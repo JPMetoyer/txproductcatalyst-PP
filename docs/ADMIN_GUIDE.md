@@ -45,7 +45,7 @@ The menu has five items: **Overview**, **Teams & mentors**, **Challenges**, **Cu
 ## What mentors do
 
 - **Comment** on any field, at any time. The team can reply and resolve, and either side can reopen. Resolved threads stay visible under "Show resolved".
-- **Milestone review** (team page → Milestone review tab): feedback, next steps, blockers, and an outcome of *Reviewed* or *Follow-up needed*. Teams see the feedback on their Home page.
+- **Milestone review** (team page → Milestone review tab): feedback, next steps, blockers, and an outcome of *Reviewed* or *Follow-up needed*. Teams see the feedback and next steps on their Home page.
 - **Flag for Academics** requires a short note, which shows up on your Overview.
 - Mentors cannot edit team documentation or see unassigned teams. The database enforces this, not just the screens.
 
