@@ -138,7 +138,7 @@ async function main() {
 		const acct = await createAccount(`team-${slugify(t.name)}@${ACCOUNT_DOMAIN}`, `Team ${t.name}`, 'team');
 		creds.push({ role: 'team', name: t.name, ...acct });
 		const team = must(
-			await db.from('teams').insert({ semester_id: sem.id, name: t.name, account_profile_id: acct.id, challenge_id: id.get(t.challengeId ?? '') ?? null, current_phase: t.currentPhase }).select('id').single(),
+			await db.from('teams').insert({ semester_id: sem.id, name: t.name, account_profile_id: acct.id, challenge_id: id.get(t.challengeId ?? '') ?? null, phase_override: t.currentPhase }).select('id').single(),
 			`team ${t.name}`
 		);
 		id.set(t.id, team.id);

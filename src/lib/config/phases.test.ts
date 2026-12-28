@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { recommendedPhase } from './phases';
+import { calendarPhase } from './phases';
 
 const lessons = [
 	{ scheduledDate: '2027-01-27', relatedPhase: 'overview' },
@@ -9,9 +9,9 @@ const lessons = [
 	{ scheduledDate: '2027-04-14', relatedPhase: 'showcase' }
 ];
 
-describe('recommendedPhase', () => {
-	it('defaults to discover before any phase GM', () => expect(recommendedPhase(lessons, '2027-01-28')).toBe('discover'));
-	it('follows the latest past GM', () => expect(recommendedPhase(lessons, '2027-02-17')).toBe('position'));
-	it('skips GMs without a journey phase', () => expect(recommendedPhase(lessons, '2027-04-08')).toBe('position'));
-	it('ignores undated GMs', () => expect(recommendedPhase([{ scheduledDate: null, relatedPhase: 'build' }], '2027-05-01')).toBe('discover'));
+describe('calendarPhase', () => {
+	it('defaults to discover before any phase GM', () => expect(calendarPhase(lessons, '2027-01-28')).toBe('discover'));
+	it('follows the latest past GM', () => expect(calendarPhase(lessons, '2027-02-17')).toBe('position'));
+	it('skips GMs without a journey phase', () => expect(calendarPhase(lessons, '2027-04-08')).toBe('position'));
+	it('ignores undated GMs', () => expect(calendarPhase([{ scheduledDate: null, relatedPhase: 'build' }], '2027-05-01')).toBe('discover'));
 });

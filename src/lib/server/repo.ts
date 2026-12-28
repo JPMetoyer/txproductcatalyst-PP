@@ -2,6 +2,7 @@
 // (locals.supabase), so row-level security decides what comes back.
 // Rows are mapped to the domain types in $lib/types/domain so components don't see snake_case.
 
+import { calendarPhase } from '$lib/config/phases';
 import { error } from '@sveltejs/kit';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type {
@@ -156,15 +157,18 @@ export async function loadTeamContext(db: SupabaseClient): Promise<TeamContext |
 		await db
 			.from('teams')
 			.select(
-				'id, name, current_phase, challenge_id, semester:semesters(id, name, theme, status), challenge:challenges(id, title), team_members(id, name, active), team_mentors(profile:profiles(id, display_name)), products(id)'
+				// '*' so the page still loads if migration 0009 (phase_override) hasn't been applied yet.
+				'*, semester:semesters(id, name, theme, status, lessons(scheduled_date, related_phase)), challenge:challenges(id, title), team_members(id, name, active), team_mentors(profile:profiles(id, display_name)), products(id)'
 			)
 			.maybeSingle(),
 		'team'
 	) as any;
 	if (!t) return null;
+	const { lessons, ...semester } = t.semester;
+	const dates = lessons.map((l: any) => ({ scheduledDate: l.scheduled_date, relatedPhase: l.related_phase }));
 	return {
-		team: { id: t.id, name: t.name, currentPhase: t.current_phase, challengeId: t.challenge_id },
-		semester: t.semester,
+		team: { id: t.id, name: t.name, currentPhase: t.phase_override ?? calendarPhase(dates, todayISO()), challengeId: t.challenge_id },
+		semester,
 		challenge: t.challenge,
 		roster: (t.team_members ?? [])
 			.filter((m: any) => m.active)

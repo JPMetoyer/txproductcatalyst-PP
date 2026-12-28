@@ -1,6 +1,6 @@
 import { error, fail } from '@sveltejs/kit';
 import { ACCOUNT_DOMAIN, emailToLogin, slugify } from '$lib/auth/accounts';
-import { JOURNEY, recommendedPhase } from '$lib/config/phases';
+import { JOURNEY, calendarPhase } from '$lib/config/phases';
 import { loadLessons, todayISO } from '$lib/server/repo';
 import { activeSemester } from '$lib/server/teams';
 import { isUuid } from '$lib/server/validate';
@@ -11,11 +11,11 @@ import { generatePassword } from '$lib/server/passwords';
 export const load = async ({ locals }) => {
 	const db = locals.supabase; // admin's own session; RLS lets admins read everything
 	const sem = await activeSemester(db);
-	if (!sem) return { teams: [], challenges: [], mentors: [], recommended: 'discover' as JourneyPhase, noSemester: true };
+	if (!sem) return { teams: [], challenges: [], mentors: [], calendarPhase: 'discover' as JourneyPhase, noSemester: true };
 	const [teams, challenges, mentors, lessons] = await Promise.all([
 		db
 			.from('teams')
-			.select('id, name, status, current_phase, challenge_id, account_profile_id, team_mentors(mentor_profile_id), team_members(id, name, active)')
+			.select('*, team_mentors(mentor_profile_id), team_members(id, name, active)')
 			.eq('semester_id', sem.id)
 			.order('name'),
 		db.from('challenges').select('id, title').eq('semester_id', sem.id).order('position'),
@@ -38,15 +38,15 @@ export const load = async ({ locals }) => {
 			id: t.id,
 			name: t.name,
 			status: t.status,
-			currentPhase: t.current_phase as JourneyPhase,
+			phaseOverride: (t.phase_override ?? null) as JourneyPhase | null,
 			challengeId: t.challenge_id,
 			mentorId: t.team_mentors[0]?.mentor_profile_id ?? null,
 			login: logins.get(t.id) ?? null,
-			roster: t.team_members.filter((m) => m.active).map((m) => ({ id: m.id, name: m.name }))
+			roster: (t.team_members as { id: string; name: string; active: boolean }[]).filter((m) => m.active).map((m) => ({ id: m.id, name: m.name }))
 		})),
 		challenges: challenges.data ?? [],
 		mentors: (mentors.data ?? []).map((m) => ({ id: m.id, name: m.display_name })),
-		recommended: recommendedPhase(lessons, todayISO()),
+		calendarPhase: calendarPhase(lessons, todayISO()),
 		noSemester: false
 	};
 };
@@ -145,11 +145,11 @@ export const actions = {
 	phase: async ({ request, locals }) => {
 		requireAdmin(locals);
 		const f = await request.formData();
-		const phase = String(f.get('phase')) as JourneyPhase;
-		if (!JOURNEY.includes(phase)) return fail(400, { action: 'phase', error: 'Invalid phase' });
-		const { error: e } = await locals.supabase.rpc('set_team_phase', { p_team: String(f.get('teamId')), p_phase: phase });
+		const phase = (String(f.get('phase') ?? '') || null) as JourneyPhase | null; // null = follow the GM dates
+		if (phase && !JOURNEY.includes(phase)) return fail(400, { action: 'phase', error: 'Invalid phase' });
+		const { error: e } = await locals.supabase.from('teams').update({ phase_override: phase }).eq('id', String(f.get('teamId')));
 		if (e) return fail(500, { action: 'phase', error: 'Could not update the phase.' });
-		return { action: 'phase', message: 'Phase updated.' };
+		return { action: 'phase', message: phase ? 'Phase set for this team.' : 'This team follows the GM dates.' };
 	},
 
 	addMember: async ({ request, locals }) => {

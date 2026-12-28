@@ -187,7 +187,8 @@ async function main() {
 		const mentorId = await account(`demo-mentor-${slugify(t.mentor)}@example.com`, `${t.mentor} (demo)`, 'mentor');
 		const teamAcct = await account(`demo-team-${t.key}@example.com`, `Team ${t.name} (demo)`, 'team');
 		const team = must(await db.from('teams').insert({
-			semester_id: sem.id, name: t.name, account_profile_id: teamAcct, challenge_id: ch.find((c) => c.code === t.challenge)!.id, current_phase: t.phase, created_at: at('2026-08-31', 16)
+			semester_id: sem.id, name: t.name, account_profile_id: teamAcct, challenge_id: ch.find((c) => c.code === t.challenge)!.id, // Showcase is where the demo's GM dates land; other phases show an admin override.
+			phase_override: t.phase === 'showcase' ? null : t.phase, created_at: at('2026-08-31', 16)
 		}).select('id').single(), `team ${t.name}`);
 		must(await db.from('team_mentors').insert({ team_id: team.id, mentor_profile_id: mentorId }), 'mentor');
 		const roster = must(await db.from('team_members').insert(t.members.map((name) => ({ team_id: team.id, name, created_at: at('2026-08-31', 16) }))).select('id, name'), 'roster');
