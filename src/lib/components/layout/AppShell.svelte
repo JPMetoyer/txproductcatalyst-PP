@@ -305,6 +305,10 @@
 			padding: 8px 14px;
 			border-radius: 0;
 			white-space: nowrap;
+			// The strip scrolls, so it would clip an outline drawn outside the link.
+			&:focus-visible {
+				outline-offset: -2px;
+			}
 			&.active {
 				background: none;
 				box-shadow: inset 0 -2px 0 var(--tpc-pink);

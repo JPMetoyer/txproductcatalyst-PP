@@ -157,7 +157,7 @@
 				<ol class="qs">
 					{#each ms.reviewQuestions as q}<li><MessageCircleQuestion size={16} aria-hidden="true" /> {q}</li>{/each}
 				</ol>
-				<p class="lbl">Look at first</p>
+				<p class="lbl">Read before you review</p>
 				<div class="chips">
 					{#each ms.relatedPhases as p}
 						<button
@@ -259,6 +259,10 @@
 			margin-bottom: -1px;
 			cursor: pointer;
 			white-space: nowrap;
+			// The strip scrolls, so it would clip an outline drawn outside the button.
+			&:focus-visible {
+				outline-offset: -2px;
+			}
 			&.on {
 				color: var(--c-text);
 				border-color: var(--tpc-pink);
