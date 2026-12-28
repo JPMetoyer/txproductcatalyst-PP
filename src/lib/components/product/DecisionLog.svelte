@@ -18,6 +18,7 @@
 	const list = $derived(decisions.filter((d) => filter === 'all' || d.status === filter).sort((a, b) => b.date.localeCompare(a.date)));
 </script>
 
+{#if decisions.length > 5}
 <div class="filters" role="group" aria-label="Filter decisions by status">
 	{#each ['all', 'proposed', 'accepted', 'reconsidering', 'reversed'] as const as f}
 		<button class:on={filter === f} aria-pressed={filter === f} onclick={() => (filter = f)}>
@@ -26,6 +27,7 @@
 		</button>
 	{/each}
 </div>
+{/if}
 
 {#if list.length === 0}
 	<EmptyState title="No decisions here yet" body="Log the moments your product changed direction — they become your best Demo Day and interview stories." />
@@ -44,7 +46,7 @@
 							{#if onedit}<button class="icon" onclick={() => onedit(d)} aria-label="Edit decision “{d.title}”"><Pencil size={14} /></button>{/if}
 						</div>
 					</header>
-					<p>{d.description}</p>
+					{#if d.description}<p>{d.description}</p>{/if}
 					<dl>
 						{#if d.alternatives}<div><dt>Alternatives considered</dt><dd>{d.alternatives}</dd></div>{/if}
 						{#if d.evidence}<div><dt>Evidence</dt><dd>{d.evidence}</dd></div>{/if}

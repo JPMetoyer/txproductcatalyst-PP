@@ -215,9 +215,9 @@ export async function loadLatestFeedback(db: SupabaseClient, teamId: string) {
 	const r = check(
 		await db
 			.from('milestone_reviews')
-			.select('milestone_id, feedback, updated_at, reviewed_at, reviewer:profiles(display_name), milestone:milestones(title, related_phases)')
+			.select('milestone_id, feedback, next_steps, updated_at, reviewed_at, reviewer:profiles(display_name), milestone:milestones(title, related_phases)')
 			.eq('team_id', teamId)
-			.neq('feedback', '')
+			.or('feedback.neq."",next_steps.neq.""')
 			.order('updated_at', { ascending: false })
 			.limit(1)
 			.maybeSingle(),
@@ -226,6 +226,7 @@ export async function loadLatestFeedback(db: SupabaseClient, teamId: string) {
 	if (!r) return null;
 	return {
 		body: r.feedback as string,
+		nextSteps: r.next_steps as string,
 		at: (r.reviewed_at ?? r.updated_at) as string,
 		mentorName: (r.reviewer?.display_name as string) ?? 'Your mentor',
 		milestoneTitle: r.milestone?.title as string,

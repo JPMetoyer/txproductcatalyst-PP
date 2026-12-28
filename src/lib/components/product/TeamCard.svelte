@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { ArrowRight, TriangleAlert, Flag } from '@lucide/svelte';
+	import { TriangleAlert, Flag } from '@lucide/svelte';
 	import MilestoneStatusBadge from '$lib/components/ui/MilestoneStatusBadge.svelte';
 	import JourneyStrip from './JourneyStrip.svelte';
 	import { JOURNEY, phaseMeta } from '$lib/config/phases';
@@ -27,12 +27,11 @@
 	{#each team.flags as f (f.id)}
 		<p class="flag"><Flag size={14} aria-hidden="true" /> Flagged: {f.reason}</p>
 	{/each}
-	{#if team.blockers.length}
-		<p class="blocker"><TriangleAlert size={14} aria-hidden="true" /> {team.blockers[0]}</p>
-	{/if}
+	{#each team.blockers as b}
+		<p class="blocker"><TriangleAlert size={14} aria-hidden="true" /> {b}</p>
+	{/each}
 	<footer>
 		<span>Updated {timeAgo(team.lastActivityAt, new Date().toISOString())} · Demo Day: {READINESS.find((r) => r.key === team.demoDayReadiness)?.label}</span>
-		<span class="go">Open <ArrowRight size={14} aria-hidden="true" /></span>
 	</footer>
 </a>
 
@@ -105,12 +104,5 @@
 		justify-content: space-between;
 		font-size: var(--fs-xs);
 		color: var(--c-text-muted);
-	}
-	.go {
-		display: inline-flex;
-		align-items: center;
-		gap: 4px;
-		font-weight: 600;
-		color: var(--c-text);
 	}
 </style>

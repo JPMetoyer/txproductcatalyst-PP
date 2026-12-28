@@ -4,6 +4,8 @@ For Academics Committee members who run the Product Project. No coding needed: e
 
 ---
 
+The menu has five items: **Overview**, **Teams & mentors**, **Challenges**, **Curriculum** (tabs for GMs, Milestones and Career Center) and **Semester** (tabs for Settings and Demo Day).
+
 ## How accounts work
 
 | Account | Who | How it's created | Can see |
@@ -32,8 +34,8 @@ For Academics Committee members who run the Product Project. No coding needed: e
    Use challenge preferences from the onboarding form to assign challenges.
 
 ### During the semester
-- **Admin → Overview** shows flagged teams (with the mentor's note), follow-ups, blockers, and milestone progress. Click **Clear** on a flag once it's handled.
-- **Phases** are informational. Studio suggests a phase from the GM calendar. Mentors or admins can set a team's actual phase (Admin → Teams, or the mentor's team page). Teams can always edit every section.
+- **Admin → Overview** shows flagged teams (with the mentor's note), follow-ups, blockers, and one table with every team's phase, milestones and Demo Day status. Click **Clear** on a flag once it's handled.
+- **Phases** are informational. Studio suggests a phase from the GM calendar. Mentors or admins can set a team's actual phase (Admin → Teams & mentors, or the mentor's team page). Teams can always edit every section.
 - **Roster changes:** click the ✕ next to a member to **remove** them or **move** them to another team. The dialog recommends resetting the team's password and signing out all devices, which is pre-checked. Untick it if the departing member never had the login. **Documentation is never deleted.**
 
 ### After Demo Day
@@ -43,7 +45,7 @@ For Academics Committee members who run the Product Project. No coding needed: e
 ## What mentors do
 
 - **Comment** on any field, at any time. The team can reply and resolve, and either side can reopen. Resolved threads stay visible under "Show resolved".
-- **Milestone review** (team page → Milestone review tab): feedback, next steps, blockers, and an outcome of *Reviewed* or *Follow-up needed*. Teams see the feedback on their Home page.
+- **Milestone review** (team page → Milestone review tab): feedback, next steps, blockers, and an outcome of *Reviewed* or *Follow-up needed*. Teams see the feedback and next steps on their Home page.
 - **Flag for Academics** requires a short note, which shows up on your Overview.
 - Mentors cannot edit team documentation or see unassigned teams. The database enforces this, not just the screens.
 
@@ -71,3 +73,4 @@ Lists in these editors use **one item per line**. Links must start with `https:/
 | The whole site says it can't load data | Supabase may have paused. Open the Supabase dashboard → **Restore project** (see DEPLOY.md) |
 | An admin lost their password | Another admin runs `npm run create-admin` for a new account, or resets it in the Supabase dashboard → Authentication → Users |
 | Need to change a field's wording in My Product | `src/lib/config/product-schema.ts`. Change the `label` or `prompt`, never the `key` |
+| Want a field shown up front, or tucked under "More detail" | Same file. Remove or add `extra: true` on that field. Nothing teams wrote is lost |

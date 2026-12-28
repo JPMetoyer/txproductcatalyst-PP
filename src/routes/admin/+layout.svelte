@@ -1,18 +1,39 @@
 <script lang="ts">
-	import { LayoutDashboard, Users, UserCog, Store, BookOpen, Flag, Presentation, CalendarCog, Briefcase } from '@lucide/svelte';
+	import { LayoutDashboard, Users, Store, BookOpen, CalendarCog } from '@lucide/svelte';
 	import AppShell, { type NavItem } from '$lib/components/layout/AppShell.svelte';
 
 	let { data, children } = $props();
 	const nav: NavItem[] = [
-		{ href: '/admin', label: 'Overview', icon: LayoutDashboard, exact: true },
-		{ href: '/admin/teams', label: 'Teams', icon: Users },
-		{ href: '/admin/mentors', label: 'Mentors', icon: UserCog },
-		{ href: '/admin/challenges', label: 'Challenge Marketplace', icon: Store },
-		{ href: '/admin/curriculum', label: 'Curriculum', icon: BookOpen },
-		{ href: '/admin/milestones', label: 'Milestones', icon: Flag },
-		{ href: '/admin/career', label: 'Career Center', icon: Briefcase },
-		{ href: '/admin/demo-day', label: 'Demo Day', icon: Presentation },
-		{ href: '/admin/semester', label: 'Semester Settings', icon: CalendarCog }
+		{ href: '/admin', label: 'Overview', icon: LayoutDashboard },
+		{
+			href: '/admin/teams',
+			label: 'Teams & mentors',
+			icon: Users,
+			tabs: [
+				{ href: '/admin/teams', label: 'Teams' },
+				{ href: '/admin/mentors', label: 'Mentors' }
+			]
+		},
+		{ href: '/admin/challenges', label: 'Challenges', icon: Store },
+		{
+			href: '/admin/curriculum',
+			label: 'Curriculum',
+			icon: BookOpen,
+			tabs: [
+				{ href: '/admin/curriculum', label: 'GMs' },
+				{ href: '/admin/milestones', label: 'Milestones' },
+				{ href: '/admin/career', label: 'Career Center' }
+			]
+		},
+		{
+			href: '/admin/semester',
+			label: 'Semester',
+			icon: CalendarCog,
+			tabs: [
+				{ href: '/admin/semester', label: 'Settings' },
+				{ href: '/admin/demo-day', label: 'Demo Day' }
+			]
+		}
 	];
 </script>
 

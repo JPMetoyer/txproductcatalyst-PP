@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
-	import { Plus, ArrowUp, ArrowDown, Pencil, Eye, EyeOff, Trash2, ExternalLink } from '@lucide/svelte';
+	import { Plus, ArrowUp, ArrowDown, Eye, EyeOff, Trash2 } from '@lucide/svelte';
 	import PageHeader from '$lib/components/ui/PageHeader.svelte';
 	import Button from '$lib/components/ui/Button.svelte';
 	import Badge from '$lib/components/ui/Badge.svelte';
@@ -24,7 +24,7 @@
 
 <svelte:head><title>Challenge Marketplace · Admin · TPC Studio</title></svelte:head>
 
-<PageHeader title="Challenge Marketplace" subtitle="Experience-based challenges for {data.current?.name ?? 'this semester'}. Describe experiences, not solutions.">
+<PageHeader title="Challenges">
 	{#snippet actions()}
 		<SemesterPicker semesters={data.semesters} current={data.current} />
 		{#if data.current}<Button variant="primary" icon={Plus} href="/admin/challenges/new{q}">New challenge</Button>{/if}
@@ -44,7 +44,7 @@
 				<span class="icon {c.accent}"><ChallengeIcon icon={c.icon} size={20} /></span>
 				<div class="main">
 					<div class="row">
-						<strong>{c.title}</strong>
+						<a class="title" href="/admin/challenges/{c.id}{q}">{c.title}</a>
 						<span class="code">{c.code}</span>
 						{#if c.published}<Badge tone="green">Published</Badge>{:else}<Badge>Draft</Badge>{/if}
 						{#if data.assigned[c.id]}<Badge tone="blue">{data.assigned[c.id]} team{data.assigned[c.id] > 1 ? 's' : ''}</Badge>{/if}
@@ -69,8 +69,6 @@
 							{#if c.published}<EyeOff size={15} />{:else}<Eye size={15} />{/if}
 						</button>
 					</form>
-					{#if c.published}<a class="icon-btn" href="/challenges/{c.id}" target="_blank" aria-label="Preview {c.title}" title="Preview"><ExternalLink size={15} /></a>{/if}
-					<a class="icon-btn" href="/admin/challenges/{c.id}{q}" aria-label="Edit {c.title}" title="Edit"><Pencil size={15} /></a>
 					<form method="POST" action="?/delete" use:enhance={confirmDelete}>
 						<input type="hidden" name="id" value={c.id} />
 						<button class="icon-btn danger" type="submit" aria-label="Delete {c.title}" title="Delete"><Trash2 size={15} /></button>
@@ -157,5 +155,8 @@
 			background: var(--tint-red);
 			color: var(--deep-red);
 		}
+	}
+	.title {
+		font-weight: 700;
 	}
 </style>

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Copy, ExternalLink, ShieldCheck } from '@lucide/svelte';
+	import { Copy, ExternalLink } from '@lucide/svelte';
 	import PageHeader from '$lib/components/ui/PageHeader.svelte';
 	import EmptyState from '$lib/components/ui/EmptyState.svelte';
 	import { CAREER_SECTIONS, type CareerSection } from '$lib/config/career';
@@ -23,9 +23,7 @@
 
 <svelte:head><title>Career Center · TPC Studio</title></svelte:head>
 
-<PageHeader title="Career Center" subtitle="Turn your Product Project into interview stories, resume bullets, and a case study." />
-
-<p class="private"><ShieldCheck size={16} aria-hidden="true" /> This account is shared, so keep personal resumes and interview notes outside Studio. Copy what you need into your own documents.</p>
+<PageHeader title="Career Center" subtitle="Copy what you need into your own documents. This account is shared, so keep personal resumes and notes elsewhere." />
 
 {#if !sections.length}
 	<EmptyState title="Career resources are coming soon" body="The Academics Committee will add frameworks, practice questions, and templates here." />
@@ -34,12 +32,11 @@
 		<nav aria-label="Career sections">
 			{#each sections as s (s.key)}
 				<button class:on={current === s.key} aria-pressed={current === s.key} onclick={() => (active = s.key)}>
-					{s.label}<span>{data.items.filter((i) => i.section === s.key).length}</span>
+					{s.label}
 				</button>
 			{/each}
 		</nav>
 		<div>
-			<p class="blurb">{CAREER_SECTIONS.find((s) => s.key === current)?.blurb}</p>
 			<ul class="items">
 				{#each items as i (i.id)}
 					<li>
@@ -57,21 +54,6 @@
 {/if}
 
 <style lang="scss">
-	.private {
-		display: flex;
-		gap: var(--sp-2);
-		align-items: flex-start;
-		padding: var(--sp-3) var(--sp-4);
-		margin-bottom: var(--sp-5);
-		border-radius: var(--r-md);
-		background: var(--tint-lavender);
-		font-size: var(--fs-sm);
-		:global(svg) {
-			flex-shrink: 0;
-			margin-top: 2px;
-			color: var(--deep-lavender);
-		}
-	}
 	.layout {
 		display: grid;
 		gap: var(--sp-5);
@@ -101,10 +83,6 @@
 			color: var(--c-text-muted);
 			cursor: pointer;
 			white-space: nowrap;
-			span {
-				font-weight: 500;
-				color: var(--c-text-faint);
-			}
 			&:hover {
 				background: var(--c-surface-2);
 			}
@@ -113,10 +91,6 @@
 				color: var(--tpc-ink);
 			}
 		}
-	}
-	.blurb {
-		color: var(--c-text-muted);
-		margin-bottom: var(--sp-3);
 	}
 	.items {
 		list-style: none;

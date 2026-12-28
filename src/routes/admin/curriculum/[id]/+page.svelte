@@ -69,7 +69,7 @@
 			</section>
 		</div>
 		<aside>
-			<label class="check"><input type="checkbox" name="published" checked={l?.published ?? false} /> Published (visible in PM Academy)</label>
+			<label class="check"><input type="checkbox" name="published" checked={l?.published ?? false} /> Published (visible in Resources)</label>
 			<Button variant="primary" type="submit" full disabled={busy}>{busy ? 'Saving…' : 'Save GM'}</Button>
 			<Button variant="ghost" href={back} full>Cancel</Button>
 		</aside>

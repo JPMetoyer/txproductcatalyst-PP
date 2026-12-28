@@ -1,8 +1,7 @@
 <script lang="ts">
-	import { ArrowLeft, Info } from '@lucide/svelte';
-	import Badge, { type Tone } from '$lib/components/ui/Badge.svelte';
+	import { ArrowLeft } from '@lucide/svelte';
 	import SaveIndicator from '$lib/components/ui/SaveIndicator.svelte';
-	import { AREAS, STATUSES, type Assessment, type FeasibilityStatus } from '$lib/tools/feasibility';
+	import { AREAS, STATUSES, type Assessment } from '$lib/tools/feasibility';
 	import { workspace } from '$lib/stores/workspace.svelte';
 	import { toast } from '$lib/stores/toast.svelte';
 	import type { SaveState } from '$lib/types/domain';
@@ -15,7 +14,6 @@
 	const timers = new Map<string, ReturnType<typeof setTimeout>>();
 	const busy = new Set<string>();
 
-	const counts = $derived(STATUSES.map((s) => ({ ...s, n: rows.filter((r) => r.status === s.key).length })).filter((s) => s.n > 0));
 	const blockers = $derived(rows.filter((r) => r.status === 'blocker'));
 	const label = (k: string) => AREAS.find((a) => a.key === k)!.label;
 
@@ -54,26 +52,15 @@
 			busy.delete(row.area);
 		}
 	}
-	const tone = (s: FeasibilityStatus) => STATUSES.find((x) => x.key === s)!.tone as Tone;
 </script>
 
-<svelte:head><title>Feasibility Explorer · My Product · TPC Studio</title></svelte:head>
+<svelte:head><title>Feasibility check · My Product · TPC Studio</title></svelte:head>
 
 <a class="back" href="/product/scope"><ArrowLeft size={16} aria-hidden="true" /> Scope</a>
 <div class="title">
 	<div>
-		<h2>Feasibility Explorer</h2>
-		<p>Work through each area as you investigate. Saved automatically.</p>
-	</div>
-</div>
-
-<div class="summary" role="note">
-	<Info size={16} aria-hidden="true" />
-	<div>
-		<p>There's deliberately <strong>no overall score</strong>: checking boxes doesn't make a product feasible, evidence does.</p>
-		<div class="chips">
-			{#each counts as c (c.key)}<Badge tone={c.tone as Tone}>{c.n} {c.label.toLowerCase()}</Badge>{/each}
-		</div>
+		<h2>Feasibility check</h2>
+		<p>There's no overall score on purpose: evidence makes a product feasible, not checked boxes.</p>
 		{#if blockers.length}<p class="blockers">Blockers to resolve or scope around: {blockers.map((b) => label(b.area)).join(', ')}.</p>{/if}
 	</div>
 </div>
@@ -89,7 +76,6 @@
 				</div>
 				<div class="right">
 					{#if states[row.area]}<SaveIndicator state={states[row.area]} compact />{/if}
-					<Badge tone={tone(row.status)} dot>{STATUSES.find((s) => s.key === row.status)!.label}</Badge>
 				</div>
 			</header>
 			<fieldset disabled={readonly}>
@@ -101,10 +87,12 @@
 						</label>
 					{/each}
 				</div>
+				{#if row.status !== 'not-investigated' || row.notes || row.evidence}
 				<div class="grid">
 					<label><span>Notes</span><textarea rows="2" bind:value={row.notes} oninput={() => changed(row)} maxlength="5000"></textarea></label>
 					<label><span>Evidence</span><textarea rows="2" bind:value={row.evidence} oninput={() => changed(row)} maxlength="5000" placeholder="Docs, API terms, quotes, test results…"></textarea></label>
 				</div>
+				{/if}
 			</fieldset>
 		</section>
 	{/each}
@@ -128,26 +116,9 @@
 		p {
 			color: var(--c-text-muted);
 		}
-	}
-	.summary {
-		display: flex;
-		gap: var(--sp-2);
-		padding: var(--sp-3) var(--sp-4);
-		border-radius: var(--r-md);
-		background: var(--tint-blue);
-		font-size: var(--fs-sm);
-		margin-bottom: var(--sp-4);
-		:global(svg) {
-			flex-shrink: 0;
-			margin-top: 3px;
-			color: var(--deep-blue);
+		.blockers {
+			color: var(--deep-red);
 		}
-	}
-	.chips {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 6px;
-		margin-top: var(--sp-2);
 	}
 	.blockers {
 		margin-top: var(--sp-2);

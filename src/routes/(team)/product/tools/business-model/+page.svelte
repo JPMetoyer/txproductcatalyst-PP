@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { ArrowLeft, Info, Repeat, ArrowLeftRight, Building2, Receipt } from '@lucide/svelte';
+	import { ArrowLeft, Repeat, ArrowLeftRight, Building2, Receipt } from '@lucide/svelte';
 	import SaveIndicator from '$lib/components/ui/SaveIndicator.svelte';
 	import { calculate, money, type Assumptions } from '$lib/tools/business-model';
 	import { workspace } from '$lib/stores/workspace.svelte';
@@ -54,18 +54,16 @@
 	const pct = (v: number) => `${v}%`;
 </script>
 
-<svelte:head><title>Business Model Studio · My Product · TPC Studio</title></svelte:head>
+<svelte:head><title>Business model calculator · My Product · TPC Studio</title></svelte:head>
 
 <a class="back" href="/product/monetize"><ArrowLeft size={16} aria-hidden="true" /> Monetize</a>
 <div class="title">
 	<div>
-		<h2>Business Model Studio</h2>
-		<p>Explore how your assumptions turn into revenue and costs. Saved automatically to your product workspace.</p>
+		<h2>Business model calculator</h2>
+		<p>Estimates, not forecasts. Every number comes from your team's assumptions.</p>
 	</div>
 	<SaveIndicator state={saveState} />
 </div>
-
-<p class="disclaimer" role="note"><Info size={16} aria-hidden="true" /> <span><strong>Estimates, not forecasts.</strong> Every number below comes from your team's assumptions. Back the important ones with evidence in Monetize.</span></p>
 
 <div class="layout">
 	<fieldset class="inputs" disabled={readonly}>
@@ -175,7 +173,6 @@
 		{#if a.subscription.enabled && a.subscription.conversionRate > 0 && r.breakEven.subscription?.units}
 			<p class="hint">At {pct(a.subscription.conversionRate)} conversion, that's about {Math.ceil(r.breakEven.subscription.units / (a.subscription.conversionRate / 100)).toLocaleString()} potential customers.</p>
 		{/if}
-		<p class="hint foot">Products that create value through savings or risk reduction can use these numbers to estimate the value delivered to a customer instead.</p>
 	</aside>
 </div>
 
@@ -200,20 +197,6 @@
 		}
 		p {
 			color: var(--c-text-muted);
-		}
-	}
-	.disclaimer {
-		display: flex;
-		gap: var(--sp-2);
-		padding: var(--sp-3) var(--sp-4);
-		border-radius: var(--r-md);
-		background: var(--tint-orange);
-		font-size: var(--fs-sm);
-		margin-bottom: var(--sp-4);
-		:global(svg) {
-			flex-shrink: 0;
-			margin-top: 3px;
-			color: var(--deep-orange);
 		}
 	}
 	.layout {
@@ -372,10 +355,5 @@
 		font-size: var(--fs-xs);
 		color: var(--c-text-muted);
 		margin-top: 4px;
-	}
-	.foot {
-		margin-top: var(--sp-4);
-		padding-top: var(--sp-3);
-		border-top: 1px solid var(--c-border);
 	}
 </style>

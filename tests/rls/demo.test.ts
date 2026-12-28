@@ -69,8 +69,8 @@ describe.skipIf(!creds.length)('Fall 2026 demo environment', () => {
 		const html = await page(cookie, '/admin');
 		expect(html).toContain('Fall 2026');
 		expect(html).toContain('TechBridge'); // flagged for support
-		expect(html).toContain('Recent documentation updates');
-		expect(html.replace(/<!--[^>]*-->/g, '')).toMatch(/>23<\/strong><span[^>]*>Team members/);
+		expect(html).toContain('Needs attention');
+		expect(html.replace(/<!--[^>]*-->/g, '')).toContain('5 teams · 23 students · 5 mentors');
 		for (const p of ['/admin/teams', '/admin/mentors', '/admin/challenges', '/admin/curriculum', '/admin/milestones', '/admin/career', '/admin/demo-day']) await page(cookie, p);
 	});
 });

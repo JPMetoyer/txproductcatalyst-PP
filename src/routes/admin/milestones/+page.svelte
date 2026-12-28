@@ -7,6 +7,7 @@
 	import EmptyState from '$lib/components/ui/EmptyState.svelte';
 	import SemesterPicker from '$lib/components/ui/SemesterPicker.svelte';
 	import { JOURNEY, phaseMeta } from '$lib/config/phases';
+	import { fmtDate } from '$lib/utils/format';
 	import { toast } from '$lib/stores/toast.svelte';
 	import type { Milestone } from '$lib/types/domain';
 	import type { SubmitFunction } from '@sveltejs/kit';
@@ -65,7 +66,7 @@
 
 <svelte:head><title>Milestones · Admin · TPC Studio</title></svelte:head>
 
-<PageHeader title="Milestones" subtitle="Lightweight reviews that use each team's existing documentation. Milestone status never blocks teams from any section.">
+<PageHeader title="Milestones">
 	{#snippet actions()}
 		<SemesterPicker semesters={data.semesters} current={data.current} />
 		{#if data.current && !adding}<Button variant="primary" icon={Plus} onclick={() => (adding = true)}>New milestone</Button>{/if}
@@ -79,9 +80,12 @@
 		<section class="card new"><h2>New milestone</h2>{@render editor(null)}</section>
 	{/if}
 	{#each data.milestones as m (m.id)}
-		<section class="card">
+		<details class="card">
+			<summary>
+				<strong>M{m.number} · {m.title}</strong>
+				<span>{m.targetDate ? fmtDate(m.targetDate) : 'No date set'}</span>
+			</summary>
 			<header>
-				<h2>M{m.number} · {m.title}</h2>
 				<div class="right">
 					{#if data.reviewCounts[m.id]}<Badge tone="blue">{data.reviewCounts[m.id]} team review{data.reviewCounts[m.id] > 1 ? 's' : ''}</Badge>{/if}
 					<form method="POST" action="?/delete" use:enhance={confirmDelete}>
@@ -91,7 +95,7 @@
 				</div>
 			</header>
 			{@render editor(m)}
-		</section>
+		</details>
 	{:else}
 		{#if !adding}<EmptyState title="No milestones yet" body="Most semesters use four: Opportunity, Business & Feasibility, Prototype, and Validation." />{/if}
 	{/each}
@@ -111,10 +115,18 @@
 			margin-bottom: var(--sp-3);
 		}
 	}
+	summary {
+		cursor: pointer;
+		span {
+			margin-left: var(--sp-2);
+			font-size: var(--fs-sm);
+			color: var(--c-text-muted);
+		}
+	}
 	header {
 		display: flex;
-		justify-content: space-between;
-		align-items: flex-start;
+		justify-content: flex-end;
+		margin-top: var(--sp-3);
 	}
 	.right {
 		display: flex;

@@ -3,5 +3,5 @@
 	let { data } = $props();
 </script>
 
-<svelte:head><title>GM{data.lesson.gmNumber} {data.lesson.title} · PM Academy · TPC Studio</title></svelte:head>
+<svelte:head><title>GM{data.lesson.gmNumber} {data.lesson.title} · Resources · TPC Studio</title></svelte:head>
 <LessonDetail lesson={data.lesson} back="/academy" />
