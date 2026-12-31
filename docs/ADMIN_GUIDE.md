@@ -35,7 +35,7 @@ The menu has five items: **Overview**, **Teams & mentors**, **Challenges**, **Cu
 
 ### During the semester
 - **Admin → Overview** shows flagged teams (with the mentor's note), follow-ups, blockers, and one table with every team's phase, milestones and Demo Day status. Click **Clear** on a flag once it's handled.
-- **Phases** are informational. Studio suggests a phase from the GM calendar. Mentors or admins can set a team's actual phase (Admin → Teams & mentors, or the mentor's team page). Teams can always edit every section.
+- **Phases** are informational. Every team moves to a phase on the date of the published GM linked to it (Admin → Curriculum), so there is nothing to update by hand. If one team is behind or pivoting, pick a phase for it in Admin → Teams & mentors; choose **By GM dates** to undo that. Mentors see the phase but can't change it. Teams can always edit every section.
 - **Roster changes:** click the ✕ next to a member to **remove** them or **move** them to another team. The dialog recommends resetting the team's password and signing out all devices, which is pre-checked. Untick it if the departing member never had the login. **Documentation is never deleted.**
 
 ### After Demo Day

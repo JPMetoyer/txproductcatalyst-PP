@@ -1,5 +1,5 @@
 import { error, fail } from '@sveltejs/kit';
-import { JOURNEY, recommendedPhase } from '$lib/config/phases';
+import { calendarPhase } from '$lib/config/phases';
 import { loadLessons, loadMilestones, loadProduct, loadReviews, todayISO } from '$lib/server/repo';
 import { FLAG_SELECT, toFlag } from '$lib/server/teams';
 import { isUuid } from '$lib/server/validate';
@@ -11,7 +11,7 @@ export const load = async ({ locals, params }) => {
 	// RLS: a mentor only gets a row back for teams assigned to them.
 	const { data: t } = await db
 		.from('teams')
-		.select('id, name, semester_id, current_phase, status, challenge:challenges(id, title), team_members(id, name, active), products(id)')
+		.select('*, challenge:challenges(id, title), team_members(id, name, active), products(id)')
 		.eq('id', params.id)
 		.maybeSingle();
 	if (!t) error(404, 'Team not found');
@@ -32,8 +32,7 @@ export const load = async ({ locals, params }) => {
 		team: {
 			id: team.id as string,
 			name: team.name as string,
-			currentPhase: team.current_phase as JourneyPhase,
-			recommendedPhase: recommendedPhase(lessons, today),
+			currentPhase: (team.phase_override ?? calendarPhase(lessons, today)) as JourneyPhase,
 			challengeTitle: (team.challenge?.title as string) ?? null,
 			roster: (team.team_members as any[]).filter((m) => m.active).map((m) => ({ id: m.id as string, name: m.name as string }))
 		},
@@ -83,13 +82,5 @@ export const actions = {
 			.insert({ team_id: teamId(params), reason: reason.slice(0, 1000), flagged_by: locals.profile!.id });
 		if (e) return fail(e.code === '42501' ? 403 : 500, { error: 'Could not flag the team.' });
 		return { ok: 'Flagged for the Academics Committee.' };
-	},
-
-	phase: async ({ request, locals, params }) => {
-		const phase = String((await request.formData()).get('phase')) as JourneyPhase;
-		if (!JOURNEY.includes(phase)) return fail(400, { error: 'Invalid phase' });
-		const { error: e } = await locals.supabase.rpc('set_team_phase', { p_team: teamId(params), p_phase: phase });
-		if (e) return fail(e.code === '42501' ? 403 : 500, { error: 'Could not update the phase.' });
-		return { ok: 'Phase updated.' };
 	}
 };

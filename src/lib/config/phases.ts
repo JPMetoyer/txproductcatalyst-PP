@@ -24,10 +24,11 @@ export const JOURNEY: JourneyPhase[] = ['discover', 'position', 'monetize', 'sco
 export const phaseMeta = (key: PhaseKey): PhaseMeta => PHASES.find((p) => p.key === key) ?? PHASES[0];
 
 /**
- * Phase the semester calendar suggests today: the journey phase of the most recent GM that has
+ * Phase the semester calendar puts teams in today: the journey phase of the most recent GM that has
  * already happened. Informational only — teams can always open and edit every phase.
+ * An admin can hold one team elsewhere with `teams.phase_override`, which wins over this.
  */
-export function recommendedPhase(lessons: { scheduledDate: string | null; relatedPhase: string | null }[], today: string): JourneyPhase {
+export function calendarPhase(lessons: { scheduledDate: string | null; relatedPhase: string | null }[], today: string): JourneyPhase {
 	const past = lessons
 		.filter((l) => l.scheduledDate && l.scheduledDate <= today && JOURNEY.includes(l.relatedPhase as JourneyPhase))
 		.sort((a, b) => a.scheduledDate!.localeCompare(b.scheduledDate!));

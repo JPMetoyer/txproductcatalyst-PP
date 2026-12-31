@@ -10,7 +10,7 @@
 	import MilestoneStatusBadge from '$lib/components/ui/MilestoneStatusBadge.svelte';
 	import SectionFields from '$lib/components/product/SectionFields.svelte';
 	import DecisionLog from '$lib/components/product/DecisionLog.svelte';
-	import { JOURNEY, PHASES, phaseMeta } from '$lib/config/phases';
+	import { PHASES, phaseMeta } from '$lib/config/phases';
 	import { workspace } from '$lib/stores/workspace.svelte';
 	import { toast } from '$lib/stores/toast.svelte';
 	import { fmtDate } from '$lib/utils/format';
@@ -78,12 +78,7 @@
 		<p>{[team.challengeTitle ?? 'No challenge', team.roster.map((m) => m.name).join(', ')].filter(Boolean).join(' · ')}</p>
 	</div>
 	<div class="right">
-		<form method="POST" action="?/phase" use:enhance={submit} class="phase-form">
-			<label for="phase">Phase</label>
-			<select id="phase" name="phase" value={team.currentPhase} onchange={(e) => e.currentTarget.form?.requestSubmit()}>
-				{#each JOURNEY as p}<option value={p}>{phaseMeta(p).label}{p === team.recommendedPhase ? ' (on schedule)' : ''}</option>{/each}
-			</select>
-		</form>
+		<span class="phase">Phase: <strong>{phaseMeta(team.currentPhase).label}</strong></span>
 		<Button size="sm" variant="danger" icon={Flag} onclick={() => (flagging = true)}>Flag for Academics</Button>
 	</div>
 </header>
@@ -157,7 +152,7 @@
 				<ol class="qs">
 					{#each ms.reviewQuestions as q}<li><MessageCircleQuestion size={16} aria-hidden="true" /> {q}</li>{/each}
 				</ol>
-				<p class="lbl">Look at first</p>
+				<p class="lbl">Read before you review</p>
 				<div class="chips">
 					{#each ms.relatedPhases as p}
 						<button
@@ -259,6 +254,10 @@
 			margin-bottom: -1px;
 			cursor: pointer;
 			white-space: nowrap;
+			// The strip scrolls, so it would clip an outline drawn outside the button.
+			&:focus-visible {
+				outline-offset: -2px;
+			}
 			&.on {
 				color: var(--c-text);
 				border-color: var(--tpc-pink);
@@ -281,21 +280,10 @@
 			}
 		}
 	}
-	.phase-form {
-		display: flex;
-		align-items: center;
-		gap: var(--sp-2);
+	.phase {
 		font-size: var(--fs-sm);
-		label {
-			font-weight: 600;
-		}
-		select {
-			padding: 5px 8px;
-			border: 1px solid var(--c-border-strong);
-			border-radius: var(--r-sm);
-			background: var(--c-surface);
-		}
 	}
+
 	.review {
 		display: grid;
 		gap: var(--sp-5);

@@ -9,7 +9,6 @@
 
 	let { team, href }: { team: TeamSummary; href: string } = $props();
 	const started = $derived(JOURNEY.slice(0, JOURNEY.indexOf(team.currentPhase) + 1));
-	const behind = $derived(JOURNEY.indexOf(team.currentPhase) < JOURNEY.indexOf(team.recommendedPhase));
 </script>
 
 <a class="tc" {href}>
@@ -21,7 +20,7 @@
 		<MilestoneStatusBadge status={team.nextMilestoneStatus} />
 	</header>
 	<div class="journey">
-		<span>{phaseMeta(team.currentPhase).label}{#if behind}<em> · calendar suggests {phaseMeta(team.recommendedPhase).label}</em>{/if}</span>
+		<span>{phaseMeta(team.currentPhase).label}{#if team.currentPhase !== team.calendarPhase}<em> · other teams are in {phaseMeta(team.calendarPhase).label}</em>{/if}</span>
 		<JourneyStrip current={team.currentPhase} {started} compact />
 	</div>
 	{#each team.flags as f (f.id)}

@@ -52,7 +52,7 @@
 
 <svelte:head><title>Teams · Admin · TPC Studio</title></svelte:head>
 
-<PageHeader title="Teams" subtitle="By the GM calendar, teams should be in {phaseMeta(data.recommended).label}.">
+<PageHeader title="Teams" subtitle="Phases follow your GM dates. Today that's {phaseMeta(data.calendarPhase).label}.">
 	{#snippet actions()}<Button variant="primary" icon={Plus} onclick={() => (creating = true)}>Create team</Button>{/snippet}
 </PageHeader>
 
@@ -88,7 +88,8 @@
 						<input type="hidden" name="teamId" value={t.id} />
 						<label>
 							<span>Phase</span>
-							<select name="phase" value={t.currentPhase} onchange={(e) => e.currentTarget.form?.requestSubmit()}>
+							<select name="phase" value={t.phaseOverride ?? ''} onchange={(e) => e.currentTarget.form?.requestSubmit()}>
+								<option value="">By GM dates</option>
 								{#each JOURNEY as p}<option value={p}>{phaseMeta(p).label}</option>{/each}
 							</select>
 						</label>

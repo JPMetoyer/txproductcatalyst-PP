@@ -5,7 +5,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { action, api, creds, get, login, serverUp } from './helpers';
 
 const admin = createClient(process.env.PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SECRET_KEY!, { auth: { persistSession: false } });
-const team = async (name: string) => (await admin.from('teams').select('id, name, current_phase, products(id)').eq('name', name).single()).data as any;
+const team = async (name: string) => (await admin.from('teams').select('id, name, phase_override, products(id)').eq('name', name).single()).data as any;
 
 describe.skipIf(!creds.length)('mentorship features (needs dev server)', () => {
 	let up = false;
@@ -89,16 +89,21 @@ describe.skipIf(!creds.length)('mentorship features (needs dev server)', () => {
 		expect(after!.cleared_at).toBeTruthy();
 	});
 
-	it('mentors set the phase for assigned teams only', async (ctx) => {
+	it('only admins can hold a team at a phase', async (ctx) => {
 		if (!up) ctx.skip();
-		const original = nestled.current_phase;
-		cleanup.push(() => admin.from('teams').update({ current_phase: original }).eq('id', nestled.id));
-		expect((await action(priya, `/mentor/teams/${nestled.id}?/phase`, { phase: 'scope' })).type).toBe('success');
-		expect((await team('Nestled')).current_phase).toBe('scope');
-		expect((await action(marcus, `/mentor/teams/${nestled.id}?/phase`, { phase: 'build' })).type).not.toBe('success');
-		expect((await team('Nestled')).current_phase).toBe('scope');
-		// Teams can't call it directly either.
-		expect((await action(nestledCookie, `/mentor/teams/${nestled.id}?/phase`, { phase: 'build' })).type).not.toBe('success');
+		const original = nestled.phase_override;
+		cleanup.push(() => admin.from('teams').update({ phase_override: original }).eq('id', nestled.id));
+		const set = (cookie: string, phase: string) => action(cookie, '/admin/teams?/phase', { teamId: nestled.id, phase });
+		expect((await set(academics, 'scope')).type).toBe('success');
+		expect((await team('Nestled')).phase_override).toBe('scope');
+		expect(await (await get(`/mentor/teams/${nestled.id}`, priya)).text()).toMatch(/Phase: <strong[^>]*>Scope/);
+		for (const cookie of [priya, nestledCookie]) {
+			expect((await set(cookie, 'build')).type).not.toBe('success');
+			expect((await team('Nestled')).phase_override).toBe('scope');
+		}
+		// Blank goes back to following the GM dates.
+		expect((await set(academics, '')).type).toBe('success');
+		expect((await team('Nestled')).phase_override).toBeNull();
 	});
 
 	it('teams rename themselves without affecting login or documentation', async (ctx) => {
