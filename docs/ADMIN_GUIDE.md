@@ -11,7 +11,7 @@ The menu has five items: **Overview**, **Teams & mentors**, **Challenges**, **Cu
 | Account | Who | How it's created | Can see |
 |---|---|---|---|
 | **Team** | One shared login per team (e.g. `team-nestled`) | Admin → Teams → Create team | Its own team only. It edits all of its documentation. |
-| **Mentor** | Professional Committee members | Admin → Mentors → Add mentor | Only the teams assigned to them, read-only. They can comment and record reviews. |
+| **Mentor** | Professional Committee members | Admin → Mentors → Add mentor. The login is first initial + last name (e.g. `asharma`) | Only the teams assigned to them, read-only. They can comment and record reviews. |
 | **Admin** | Academics Committee | Terminal: `npm run create-admin -- "Name"` (see DEPLOY.md) | Everything |
 
 - There is **no sign-up page** and **no "forgot password" email**. When someone loses a password, an admin uses **Reset credentials**, which creates a new password and signs out every device.

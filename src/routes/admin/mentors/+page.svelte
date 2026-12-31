@@ -96,7 +96,7 @@
 <Modal open={creating} title="Add mentor" onclose={() => (creating = false)}>
 	<form id="create-mentor" method="POST" action="?/create" use:enhance={submit} class="form">
 		<label><span>Full name</span><input name="name" required minlength="2" maxlength="80" /></label>
-		<p class="muted">A login like <code>mentor-first-last</code> and a strong password are generated. The password is shown once.</p>
+		<p class="muted">A login like <code>asharma</code> (first initial + last name) and a strong password are generated. The password is shown once.</p>
 	</form>
 	{#snippet footer()}
 		<Button variant="ghost" onclick={() => (creating = false)}>Cancel</Button>

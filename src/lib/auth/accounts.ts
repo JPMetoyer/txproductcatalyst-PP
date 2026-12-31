@@ -12,6 +12,17 @@ export const slugify = (s: string) =>
 		.replace(/^-+|-+$/g, '')
 		.slice(0, 40);
 
+/** First initial + last name: "Aarohan Sharma" → "asharma". */
+export const mentorLogin = (name: string) => {
+	const parts = name
+		.toLowerCase()
+		.normalize('NFKD')
+		.split(/\s+/)
+		.map((p) => p.replace(/[^a-z0-9]/g, ''))
+		.filter(Boolean);
+	return (parts.length > 1 ? parts[0][0] + parts[parts.length - 1] : (parts[0] ?? '')).slice(0, 40);
+};
+
 /** "team-nestled" → "team-nestled@studio.texasproductcatalyst.com"; full emails pass through. */
 export const loginToEmail = (login: string) => {
 	const v = login.trim().toLowerCase();
