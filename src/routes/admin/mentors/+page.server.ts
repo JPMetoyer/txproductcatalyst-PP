@@ -1,5 +1,5 @@
 import { error, fail } from '@sveltejs/kit';
-import { ACCOUNT_DOMAIN, emailToLogin, slugify } from '$lib/auth/accounts';
+import { ACCOUNT_DOMAIN, emailToLogin, mentorLogin } from '$lib/auth/accounts';
 import { generatePassword } from '$lib/server/passwords';
 import { supabaseAdmin } from '$lib/server/supabase-admin';
 import { activeSemester } from '$lib/server/teams';
@@ -52,11 +52,12 @@ export const actions = {
 		requireAdmin(locals);
 		const name = String((await request.formData()).get('name') ?? '').trim();
 		if (name.length < 2 || name.length > 80) return fail(400, { error: 'Name must be 2–80 characters.' });
-		const login = `mentor-${slugify(name)}`;
+		const login = mentorLogin(name);
+		if (!login) return fail(400, { error: 'Name must include letters or numbers.' });
 		const password = generatePassword();
 		const admin = supabaseAdmin();
 		const { data, error: e } = await admin.auth.admin.createUser({ email: `${login}@${ACCOUNT_DOMAIN}`, password, email_confirm: true });
-		if (e || !data.user) return fail(400, { error: e?.message.toLowerCase().includes('already') ? `The login “${login}” is taken.` : 'Could not create the account.' });
+		if (e || !data.user) return fail(400, { error: e?.message.toLowerCase().includes('already') ? `The login “${login}” is taken. Try adding a number to the end of the name, like “Sharma2”.` : 'Could not create the account.' });
 		const p = await admin.from('profiles').insert({ id: data.user.id, display_name: name, role: 'mentor' });
 		if (p.error) {
 			await admin.auth.admin.deleteUser(data.user.id);
